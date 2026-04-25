@@ -1,0 +1,282 @@
+{
+  "sections": {
+    "hero": {
+      "type": "gd-hero",
+      "settings": {
+        "eyebrow": "Since generations",
+        "heading": "Bread baked the way our ancestors meant it to be.",
+        "subheading": "<p>Wood-fired. Hand-formed. From Gudeliai, Lithuania.</p>",
+        "cta_primary_label": "Our story",
+        "cta_primary_link": "",
+        "cta_secondary_label": "Where to find us",
+        "cta_secondary_link": "",
+        "image_position": "center center",
+        "overlay_opacity": 40,
+        "enable_parallax": true,
+        "color_scheme": "scheme-3",
+        "text_alignment": "center",
+        "vertical_position": "center",
+        "min_height": 95,
+        "min_height_mobile": 80,
+        "show_scroll_indicator": true
+      }
+    },
+    "about": {
+      "type": "rich-text",
+      "blocks": {
+        "eyebrow": {
+          "type": "caption",
+          "settings": {
+            "caption": "Since generations",
+            "caption_size": "medium"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "We guard the old recipes.",
+            "heading_size": "h0"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>At Gudelių Duona, every loaf is hand-formed and baked in a wood-fired oven using a natural starter cultured in wooden containers — just as it was done centuries ago. We're recognized as custodians of Lithuanian culinary heritage for preserving this tradition, and we bake every day the way bread was meant to be baked.</p>"
+          }
+        }
+      },
+      "block_order": ["eyebrow", "heading", "text"],
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-1",
+        "full_width": true,
+        "padding_top": 100,
+        "padding_bottom": 0
+      }
+    },
+    "showcase": {
+      "type": "gd-product-showcase",
+      "blocks": {
+        "light-bread": {
+          "type": "product_item",
+          "settings": {
+            "eyebrow": "Light bread",
+            "title": "Šviesi duona",
+            "description": "<p>Soft crumb, nutty finish, lightly malted crust. Baked fresh daily in our wood-fired oven from a single sourdough starter we've kept alive for decades.</p>",
+            "tags": "Sourdough, Long ferment, Wood-fired"
+          }
+        },
+        "dark-bread": {
+          "type": "product_item",
+          "settings": {
+            "eyebrow": "Dark bread",
+            "title": "Juoda ruginė",
+            "description": "<p>Dense, deeply flavored rye loaf with a caramelized crust. Made with whole rye flour and a natural rye starter — the kind our grandparents grew up with.</p>",
+            "tags": "100% rye, Traditional, Deep crust"
+          }
+        },
+        "cookies": {
+          "type": "product_item",
+          "settings": {
+            "eyebrow": "Cookies",
+            "title": "Sausainiai",
+            "description": "<p>Butter-rich, hand-cut shortbread and seasonal biscuits. Made in small batches alongside the bread, often with local honey or berries from nearby farms.</p>",
+            "tags": "Small batch, Butter, Seasonal"
+          }
+        }
+      },
+      "block_order": ["light-bread", "dark-bread", "cookies"],
+      "settings": {
+        "eyebrow": "Our breads",
+        "heading": "Simple ingredients. Ancient methods.",
+        "text": "<p>Every loaf and pastry that leaves our wood-fired oven carries a story of place, season, and patience.</p>",
+        "intro_alignment": "center",
+        "color_scheme": "scheme-1",
+        "accent_color": "#8B4A2E",
+        "accent_soft_color": "#F2EAD9",
+        "max_width": 1400,
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    },
+    "process": {
+      "type": "gd-process",
+      "blocks": {
+        "step-1": {
+          "type": "step",
+          "settings": {
+            "title": "Natural starter",
+            "text": "Cultured and kept alive in wooden containers, fermented slowly with nothing but flour and water."
+          }
+        },
+        "step-2": {
+          "type": "step",
+          "settings": {
+            "title": "Hand-formed dough",
+            "text": "Every loaf is shaped by hand — no machines touch the dough between mixing and oven."
+          }
+        },
+        "step-3": {
+          "type": "step",
+          "settings": {
+            "title": "Wood-fired bake",
+            "text": "Fired in a traditional wood-burning oven that gives our bread its deep crust and slow-cooked aroma."
+          }
+        },
+        "step-4": {
+          "type": "step",
+          "settings": {
+            "title": "Fresh loaf",
+            "text": "Pulled from the oven before dawn and delivered to local markets the same morning."
+          }
+        }
+      },
+      "block_order": ["step-1", "step-2", "step-3", "step-4"],
+      "settings": {
+        "eyebrow": "From starter to loaf",
+        "heading": "How we bake.",
+        "text": "<p>Four steps, unchanged for generations. Nothing fast, nothing automated — just time, fire, and hands.</p>",
+        "intro_alignment": "left",
+        "color_scheme": "scheme-2",
+        "accent_color": "#8B4A2E",
+        "divider_color": "#D9CCB0",
+        "max_width": 1400,
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    },
+    "markets": {
+      "type": "gd-markets",
+      "blocks": {
+        "vilnius": {
+          "type": "market",
+          "settings": {
+            "city": "Vilnius",
+            "venue": "Kalvarijų turgus",
+            "address": "<p>Kalvarijų g. 61<br>LT-09306 Vilnius</p>",
+            "days": "Sat · Sun",
+            "hours": "8:00 – 14:00",
+            "map_label": "Open in maps",
+            "map_link": ""
+          }
+        },
+        "kaunas": {
+          "type": "market",
+          "settings": {
+            "city": "Kaunas",
+            "venue": "Centrinis turgus",
+            "address": "<p>Pramonės pr. 16<br>LT-51175 Kaunas</p>",
+            "days": "Sat",
+            "hours": "7:00 – 13:00",
+            "map_label": "Open in maps",
+            "map_link": ""
+          }
+        },
+        "klaipeda": {
+          "type": "market",
+          "settings": {
+            "city": "Klaipėda",
+            "venue": "Senasis turgus",
+            "address": "<p>Turgaus a. 13<br>LT-91247 Klaipėda</p>",
+            "days": "Sun",
+            "hours": "8:00 – 14:00",
+            "map_label": "Open in maps",
+            "map_link": ""
+          }
+        }
+      },
+      "block_order": ["vilnius", "kaunas", "klaipeda"],
+      "settings": {
+        "eyebrow": "Local markets",
+        "heading": "Where to find our bread.",
+        "text": "<p>You'll find us at the following city markets. Come by, say hello, and bring a loaf home.</p>",
+        "intro_alignment": "center",
+        "color_scheme": "scheme-1",
+        "accent_color": "#8B4A2E",
+        "card_bg": "#F2EAD9",
+        "card_border": "#E8DEC8",
+        "max_width": 1400,
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    },
+    "recognition": {
+      "type": "rich-text",
+      "blocks": {
+        "eyebrow": {
+          "type": "caption",
+          "settings": {
+            "caption": "Heritage",
+            "caption_size": "medium"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Custodians of Lithuanian culinary tradition.",
+            "heading_size": "h0"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our bakery is officially recognized as a custodian of Lithuanian national and culinary heritage — an honor granted to makers who keep traditional recipes and methods alive. For us it's not a certification; it's how we've always worked.</p>"
+          }
+        }
+      },
+      "block_order": ["eyebrow", "heading", "text"],
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-3",
+        "full_width": true,
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    },
+    "contact": {
+      "type": "rich-text",
+      "blocks": {
+        "eyebrow": {
+          "type": "caption",
+          "settings": {
+            "caption": "Come by",
+            "caption_size": "medium"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Visit the bakery.",
+            "heading_size": "h0"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Gudeliai village, Lithuania<br>Opening hours: Tue–Sun, 8:00–16:00<br>hello@gudeliuduona.lt</p>"
+          }
+        }
+      },
+      "block_order": ["eyebrow", "heading", "text"],
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-1",
+        "full_width": true,
+        "padding_top": 100,
+        "padding_bottom": 100
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "about",
+    "showcase",
+    "process",
+    "markets",
+    "recognition",
+    "contact"
+  ]
+}

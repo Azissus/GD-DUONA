@@ -1,0 +1,1218 @@
+<link rel="stylesheet" href="{{ 'component-list-menu.css' | asset_url }}" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ 'component-cart-notification.css' | asset_url }}" media="print" onload="this.media='all'">
+
+{%- if settings.predictive_search_enabled -%}
+  <link rel="stylesheet" href="{{ 'component-price.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- endif -%}
+
+{%- if section.settings.menu_type_desktop == 'mega' -%}
+  <link rel="stylesheet" href="{{ 'component-mega-menu.css' | asset_url }}" media="print" onload="this.media='all'">
+{%- endif -%}
+
+
+<style>
+  header-drawer {
+    justify-self: start;
+    margin-left: -1.2rem;
+  }
+
+  {%- if section.settings.sticky_header_type == 'reduce-logo-size' -%}
+    .scrolled-past-header .header__heading-logo-wrapper {
+      width: 75%;
+    }
+  {%- endif -%}
+
+  {%- if section.settings.menu_type_desktop != "drawer" -%}
+    @media screen and (min-width: 990px) {
+      header-drawer {
+        display: none;
+      }
+    }
+  {%- endif -%}
+
+  .menu-drawer-container {
+    display: flex;
+  }
+
+  .list-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .list-menu--inline {
+    display: inline-flex;
+    flex-wrap: wrap;
+  }
+
+  summary.list-menu__item {
+    padding-right: 2.7rem;
+  }
+
+  .list-menu__item {
+    display: flex;
+    align-items: center;
+    line-height: calc(1 + 0.3 / var(--font-body-scale));
+  }
+
+  .list-menu__item--link {
+    text-decoration: none;
+    padding-bottom: 1rem;
+    padding-top: 1rem;
+    line-height: calc(1 + 0.8 / var(--font-body-scale));
+  }
+
+  @media screen and (min-width: 750px) {
+    .list-menu__item--link {
+      padding-bottom: 0.5rem;
+      padding-top: 0.5rem;
+    }
+  }
+</style>
+
+{%- style -%}
+  .header {
+    padding: {{ section.settings.padding_top | times: 0.5 | round: 0 }}px 3rem {{ section.settings.padding_bottom | times: 0.5 | round: 0 }}px 3rem;
+  }
+
+  .section-header {
+    position: sticky; /* This is for fixing a Safari z-index issue. PR #2147 */
+    margin-bottom: {{ section.settings.margin_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .section-header {
+      margin-bottom: {{ section.settings.margin_bottom }}px;
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .header {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  /* =========================
+     Separate logo size from header bar height
+     Ported from Suksai live theme — the header bar has a fixed min-height,
+     the logo lives inside a visible-overflow wrapper, and a scale transform
+     makes it even bigger without pushing the menu taller.
+     ========================= */
+  .header-wrapper,
+  .header {
+    overflow: visible !important;
+  }
+
+  @media screen and (min-width: 990px) {
+    .header {
+      min-height: 72px;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      align-items: center;
+    }
+
+    .header__heading,
+    .header__heading-link,
+    .header__heading-logo-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 72px;
+      overflow: visible;
+      width: auto !important;
+    }
+
+    .header__heading-logo {
+      width: auto !important;
+      height: auto !important;
+      max-height: 150px !important;
+      display: block;
+      transform: scale(1.15);
+      transform-origin: center center;
+    }
+
+    /* Make inline menu items fill the full header height so the submenu
+       dropdown positions below the header bar (top: 100% = header bottom). */
+    .header__inline-menu > .list-menu {
+      align-items: stretch;
+      gap: 6px;
+    }
+    .header__inline-menu .list-menu__item,
+    .header__inline-menu details {
+      display: flex;
+      align-items: center;
+      height: 72px;
+      position: relative;
+    }
+    .header__inline-menu details > .header__submenu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 0.75rem !important;
+      padding: 0.6rem !important;
+      min-width: 240px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow:
+        0 28px 60px -18px rgba(20, 12, 8, 0.22),
+        0 8px 20px -8px rgba(20, 12, 8, 0.10);
+      border: 1px solid rgba(20, 12, 8, 0.06);
+    }
+  }
+
+  /* =========================
+     Modern luxury menu items
+     No underlines. Each category gets a soft rounded pill background on
+     hover / when its submenu is open.
+     ========================= */
+  .header__inline-menu .header__menu-item,
+  .header__inline-menu .header__menu-item:hover,
+  .header__inline-menu .header__menu-item span,
+  .header__inline-menu .header__menu-item:hover span,
+  .header__inline-menu details[open] > .header__menu-item,
+  .header__inline-menu .header__active-menu-item {
+    text-decoration: none !important;
+  }
+
+  /* =========================
+     Squarespace-inspired top-level menu items
+     ========================= */
+  .header__inline-menu .header__menu-item {
+    position: relative;
+    padding: 0.5rem 1rem;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: rgba(var(--color-foreground), 0.75);
+    transition: color 260ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .header__inline-menu details > .header__menu-item {
+    padding-right: 1.85rem;
+  }
+
+  .header__inline-menu details > summary.header__menu-item .icon-caret {
+    right: 0.65rem;
+    transition: transform 300ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .header__inline-menu details[open] > summary.header__menu-item .icon-caret {
+    transform: rotate(180deg);
+  }
+
+  .header__inline-menu .header__menu-item:hover,
+  .header__inline-menu details[open] > .header__menu-item {
+    color: rgb(var(--color-foreground));
+  }
+
+  /* =========================
+     Squarespace-inspired submenu items
+     ========================= */
+  .header__submenu .header__menu-item {
+    display: block;
+    padding: 0.7rem 0.95rem !important;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+    border-radius: 10px;
+    color: rgba(var(--color-foreground), 0.82);
+    transition:
+      background 220ms cubic-bezier(.2,.8,.2,1),
+      color 220ms cubic-bezier(.2,.8,.2,1),
+      transform 220ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .header__submenu .header__menu-item:hover {
+    background: rgba(var(--color-foreground), 0.045);
+    color: rgb(var(--color-foreground));
+    transform: none;
+  }
+
+  .header__submenu > li + li {
+    margin-top: 2px;
+  }
+
+  /* =========================
+     Squarespace-style header animations
+     ========================= */
+
+  /* Submenu open: soft fade + slight slide down */
+  @keyframes gdSubmenuIn {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .header__inline-menu details[open] > .header__submenu {
+    animation: gdSubmenuIn 280ms cubic-bezier(.2,.8,.2,1) both !important;
+    transform-origin: top left;
+  }
+
+  /* Stagger each submenu item on open */
+  @keyframes gdSubmenuItemIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .header__inline-menu details[open] > .header__submenu > li {
+    opacity: 0;
+    animation: gdSubmenuItemIn 420ms cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(1)  { animation-delay:  80ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(2)  { animation-delay: 120ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(3)  { animation-delay: 160ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(4)  { animation-delay: 200ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(5)  { animation-delay: 240ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(6)  { animation-delay: 280ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(7)  { animation-delay: 320ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(8)  { animation-delay: 360ms; }
+  .header__inline-menu details[open] > .header__submenu > li:nth-child(n+9) { animation-delay: 400ms; }
+
+  /* Subtle slide on submenu item hover (Squarespace signature) */
+  .header__submenu .header__menu-item span {
+    display: inline-block;
+    transition: transform 260ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .header__submenu .header__menu-item:hover span {
+    transform: translateX(4px);
+  }
+
+  /* Header pill shape is constant — centered, rounded, max-width.
+     Transparent overlay behavior only applies on the homepage (body.gd-homepage);
+     other pages render the header in its solid "scrolled" state from the start. */
+  .header-wrapper {
+    max-width: 1360px;
+    margin: 12px auto 0 !important;
+    border-radius: 999px;
+    transition:
+      background-color 380ms cubic-bezier(.2,.8,.2,1),
+      backdrop-filter 380ms cubic-bezier(.2,.8,.2,1),
+      -webkit-backdrop-filter 380ms cubic-bezier(.2,.8,.2,1),
+      box-shadow 380ms cubic-bezier(.2,.8,.2,1),
+      border-color 380ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .gd-homepage .header-wrapper {
+    background-color: transparent !important;
+    border-bottom: 0 !important;
+  }
+
+  /* On non-homepage: always show the solid glass bar with dark text */
+  body:not(.gd-homepage) .header-wrapper {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+      0 1px 0 rgba(20, 12, 8, 0.05),
+      0 10px 30px -14px rgba(20, 12, 8, 0.12);
+    border-bottom: 0 !important;
+  }
+  body:not(.gd-homepage) .header-wrapper .header__menu-item,
+  body:not(.gd-homepage) .header-wrapper .header__menu-item span,
+  body:not(.gd-homepage) .header-wrapper .header__active-menu-item,
+  body:not(.gd-homepage) .header-wrapper .header__icon,
+  body:not(.gd-homepage) .header-wrapper .header__icon svg,
+  body:not(.gd-homepage) .header-wrapper summary .icon-caret,
+  body:not(.gd-homepage) .header-wrapper .svg-wrapper svg {
+    color: #1A1613;
+  }
+  body:not(.gd-homepage) .header-wrapper .gd-lang-toggle {
+    background: rgba(20, 12, 8, 0.06);
+  }
+  body:not(.gd-homepage) .header-wrapper .gd-lang-toggle__btn {
+    color: rgba(20, 12, 8, 0.7);
+  }
+  body:not(.gd-homepage) .header-wrapper .gd-lang-toggle__btn.is-active {
+    background: #1A1613;
+    color: #ffffff;
+  }
+  /* No white circle behind the logo on non-homepage */
+  body:not(.gd-homepage) .header__heading-link::before {
+    display: none;
+  }
+
+  @media screen and (max-width: 989px) {
+    .header-wrapper {
+      max-width: calc(100% - 16px);
+      margin: 8px 8px 0 !important;
+      border-radius: 28px;
+    }
+
+    /* Turn the mobile menu drawer into a dropdown that falls from the
+       header pill — not a full-screen slide-in overlay. */
+    .header-wrapper {
+      position: relative;
+    }
+
+    .js .menu-drawer,
+    .menu-drawer {
+      position: absolute !important;
+      top: calc(100% + 10px) !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: auto !important;
+      height: auto !important;
+      max-height: calc(100vh - 120px) !important;
+      max-height: calc(100svh - 120px) !important;
+      padding: 12px !important;
+      border-radius: 24px !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      backdrop-filter: blur(22px) saturate(160%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+      border: 1px solid rgba(20, 12, 8, 0.06) !important;
+      box-shadow:
+        0 28px 60px -16px rgba(20, 12, 8, 0.22),
+        0 8px 20px -8px rgba(20, 12, 8, 0.10) !important;
+      filter: none !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      transform: translateY(-14px) !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      transition:
+        transform 520ms cubic-bezier(.2,.8,.2,1),
+        opacity 460ms cubic-bezier(.2,.8,.2,1),
+        visibility 520ms !important;
+    }
+
+    .js details[open].menu-opening > .menu-drawer,
+    details[open].menu-opening > .menu-drawer {
+      transform: translateY(0) !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .menu-drawer__inner-container {
+      height: auto !important;
+    }
+    .menu-drawer__navigation-container {
+      grid-template-rows: auto !important;
+      overflow: visible !important;
+      height: auto !important;
+      gap: 4px;
+    }
+    .menu-drawer__navigation {
+      padding: 6px 0 !important;
+    }
+
+    /* Slow in the submenu within the mobile drawer too */
+    .menu-drawer__submenu {
+      transition: transform 520ms cubic-bezier(.2,.8,.2,1), visibility 520ms !important;
+    }
+
+  }
+
+  /* White text in the transparent state */
+  .header-wrapper .header__menu-item,
+  .header-wrapper .header__menu-item span,
+  .header-wrapper .header__active-menu-item,
+  .header-wrapper .header__icon,
+  .header-wrapper .header__icon svg,
+  .header-wrapper .gd-lang-toggle__btn {
+    color: #ffffff;
+    transition: color 320ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* Round white highlight behind the logo while the header is transparent */
+  .header__heading-link {
+    position: relative;
+    isolation: isolate;
+  }
+  .header__heading-link::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.96);
+    width: 95px;
+    height: 95px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 16px 36px -8px rgba(20, 12, 8, 0.22);
+    z-index: -1;
+    opacity: 1;
+    transition:
+      opacity 320ms cubic-bezier(.2,.8,.2,1),
+      transform 320ms cubic-bezier(.2,.8,.2,1);
+  }
+  @media (max-width: 989px) {
+    .header__heading-link::before {
+      width: 70px;
+      height: 70px;
+    }
+  }
+  .header-wrapper:hover .header__heading-link::before,
+  .scrolled-past-header .header-wrapper .header__heading-link::before {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  .header-wrapper .gd-lang-toggle {
+    background: rgba(255, 255, 255, 0.14);
+    transition: background 320ms cubic-bezier(.2,.8,.2,1);
+  }
+  .header-wrapper .gd-lang-toggle__btn.is-active {
+    background: #ffffff;
+    color: #1A1613;
+  }
+  .header-wrapper summary .icon-caret,
+  .header-wrapper .svg-wrapper svg {
+    color: #ffffff;
+  }
+
+  /* Hovered (desktop only) OR scrolled OR mobile menu is open:
+     white glass bg + dark text */
+  .scrolled-past-header .header-wrapper,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+      0 1px 0 rgba(20, 12, 8, 0.05),
+      0 10px 30px -14px rgba(20, 12, 8, 0.12);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .header-wrapper:hover {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      box-shadow:
+        0 1px 0 rgba(20, 12, 8, 0.05),
+        0 10px 30px -14px rgba(20, 12, 8, 0.12);
+    }
+  }
+
+  /* Dawn's built-in dark modal overlay behind an open <details> — kill it. */
+  .header details[open] .modal-overlay,
+  .header details[open] .modal-overlay::after,
+  .header-wrapper details[open] .modal-overlay,
+  .header-wrapper details[open] .modal-overlay::after {
+    display: none !important;
+    background: transparent !important;
+  }
+
+  /* Revert text to dark whenever the header has a light background */
+  .header-wrapper:hover .header__menu-item,
+  .header-wrapper:hover .header__menu-item span,
+  .header-wrapper:hover .header__active-menu-item,
+  .header-wrapper:hover .header__icon,
+  .header-wrapper:hover .header__icon svg,
+  .header-wrapper:hover summary .icon-caret,
+  .header-wrapper:hover .svg-wrapper svg,
+  .scrolled-past-header .header-wrapper .header__menu-item,
+  .scrolled-past-header .header-wrapper .header__menu-item span,
+  .scrolled-past-header .header-wrapper .header__active-menu-item,
+  .scrolled-past-header .header-wrapper .header__icon,
+  .scrolled-past-header .header-wrapper .header__icon svg,
+  .scrolled-past-header .header-wrapper summary .icon-caret,
+  .scrolled-past-header .header-wrapper .svg-wrapper svg,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .header__menu-item,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .header__menu-item span,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .header__active-menu-item,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .header__icon,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .header__icon svg,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) summary .icon-caret,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .svg-wrapper svg {
+    color: rgba(20, 12, 8, 0.75);
+  }
+
+  .header-wrapper:hover .header__menu-item:hover,
+  .header-wrapper:hover .header__menu-item:hover span,
+  .scrolled-past-header .header-wrapper .header__menu-item:hover,
+  .scrolled-past-header .header-wrapper .header__menu-item:hover span {
+    color: #1A1613;
+  }
+
+  .header-wrapper:hover .gd-lang-toggle,
+  .scrolled-past-header .header-wrapper .gd-lang-toggle,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .gd-lang-toggle {
+    background: rgba(20, 12, 8, 0.06);
+  }
+  .header-wrapper:hover .gd-lang-toggle__btn,
+  .scrolled-past-header .header-wrapper .gd-lang-toggle__btn,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .gd-lang-toggle__btn {
+    color: rgba(20, 12, 8, 0.7);
+  }
+  .header-wrapper:hover .gd-lang-toggle__btn.is-active,
+  .scrolled-past-header .header-wrapper .gd-lang-toggle__btn.is-active,
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .gd-lang-toggle__btn.is-active {
+    background: #1A1613;
+    color: #ffffff;
+  }
+
+  /* Hide the white logo circle when the mobile menu is open (header is now white) */
+  .header-wrapper:has(.header__icon--menu[aria-expanded='true']) .header__heading-link::before {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+
+  /* Hide/show on scroll (Dawn already handles via shopify-section-header-hidden) */
+  .shopify-section-header-sticky {
+    transition: transform 380ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* Logo subtle hover */
+  .header__heading-link {
+    transition: opacity 260ms cubic-bezier(.2,.8,.2,1);
+  }
+  .header__heading-link:hover {
+    opacity: 0.82;
+  }
+
+  /* Language toggle pill smooth press */
+  .gd-lang-toggle__btn:active {
+    transform: scale(0.96);
+  }
+  .gd-lang-toggle__btn {
+    transition:
+      background 240ms cubic-bezier(.2,.8,.2,1),
+      color 240ms cubic-bezier(.2,.8,.2,1),
+      transform 140ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header__inline-menu details[open] > .header__submenu,
+    .header__inline-menu details[open] > .header__submenu > li {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    .header__submenu .header__menu-item:hover span {
+      transform: none;
+    }
+  }
+
+  /* =========================
+     Simple EN / LT language toggle
+     ========================= */
+  .gd-lang-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgba(var(--color-foreground), 0.06);
+  }
+
+  .gd-lang-toggle__form {
+    margin: 0;
+    display: flex;
+  }
+
+  .gd-lang-toggle__btn {
+    padding: 6px 12px;
+    min-width: 40px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: rgba(var(--color-foreground), 0.7);
+    cursor: pointer;
+    transition:
+      background 240ms cubic-bezier(.2,.8,.2,1),
+      color 240ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .gd-lang-toggle__btn:hover {
+    color: rgb(var(--color-foreground));
+  }
+
+  .gd-lang-toggle__btn.is-active {
+    background: rgb(var(--color-foreground));
+    color: rgb(var(--color-background));
+    cursor: default;
+  }
+
+  .gd-lang-toggle__btn.is-active:hover {
+    color: rgb(var(--color-background));
+  }
+
+  @media screen and (max-width: 989px) {
+    .header {
+      min-height: 60px;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      align-items: center;
+    }
+
+    .header__heading,
+    .header__heading-link,
+    .header__heading-logo-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 60px;
+      overflow: visible;
+      width: auto !important;
+    }
+
+    .header__heading-logo {
+      width: auto !important;
+      height: auto !important;
+      max-height: 90px !important;
+      display: block;
+      transform: scale(0.85);
+      transform-origin: center center;
+    }
+  }
+{%- endstyle -%}
+
+<script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
+
+<script>
+  // Open header submenus on hover (desktop mouse only). Touch / keyboard keep
+  // the default click-to-toggle behavior.
+  (() => {
+    const fineCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (!fineCursor) return;
+
+    const init = () => {
+      document.querySelectorAll('.header__inline-menu details').forEach((details) => {
+        if (details.dataset.gdHoverBound) return;
+        details.dataset.gdHoverBound = 'true';
+        let closeTimer;
+        details.addEventListener('pointerenter', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          clearTimeout(closeTimer);
+          // Close sibling details so only one submenu is open at a time
+          details.parentElement && details.parentElement.querySelectorAll(':scope > li > details[open], :scope > details[open]').forEach((d) => {
+            if (d !== details) d.removeAttribute('open');
+          });
+          details.setAttribute('open', '');
+        });
+        details.addEventListener('pointerleave', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          clearTimeout(closeTimer);
+          closeTimer = setTimeout(() => details.removeAttribute('open'), 180);
+        });
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  })();
+</script>
+
+{%- liquid
+  for block in section.blocks
+    if block.type == '@app'
+      assign has_app_block = true
+    endif
+  endfor
+-%}
+
+{% liquid
+  assign header_tag = 'div'
+
+  if section.settings.sticky_header_type != 'none'
+    assign header_tag = 'sticky-header'
+  endif
+%}
+
+<{{ header_tag }} {% if header_tag == 'sticky-header' %}data-sticky-type="{{ section.settings.sticky_header_type }}"{% endif %} class="header-wrapper color-{{ section.settings.color_scheme }} gradient{% if section.settings.show_line_separator %} header-wrapper--border-bottom{% endif %}">
+  {%- liquid
+    assign social_links = false
+    assign localization_forms = false
+
+    if settings.social_twitter_link != blank or settings.social_facebook_link != blank or settings.social_pinterest_link != blank or settings.social_instagram_link != blank or settings.social_youtube_link != blank or settings.social_vimeo_link != blank or settings.social_tiktok_link != blank or settings.social_tumblr_link != blank or settings.social_snapchat_link != blank
+      assign social_links = true
+    endif
+
+    if localization.available_countries.size > 1 and section.settings.enable_country_selector or section.settings.enable_language_selector and localization.available_languages.size > 1
+      assign localization_forms = true
+    endif
+  -%}
+  <header class="header header--{{ section.settings.logo_position }} header--mobile-{{ section.settings.mobile_logo_position }} page-width{% if section.settings.menu_type_desktop == 'drawer' %} drawer-menu{% endif %}{% if section.settings.menu != blank %} header--has-menu{% endif %}{% if has_app_block %} header--has-app{% endif %}{% if social_links %} header--has-social{% endif %}{% if shop.customer_accounts_enabled %} header--has-account{% endif %}{% if localization_forms %} header--has-localizations{% endif %}">
+    {%- liquid
+      if section.settings.menu != blank
+        render 'header-drawer'
+      endif
+
+      if section.settings.logo_position == 'top-center' or section.settings.menu == blank
+        render 'header-search', input_id: 'Search-In-Modal-1'
+      endif
+    -%}
+
+    {%- if section.settings.logo_position != 'middle-center' -%}
+      {%- if request.page_type == 'index' -%}
+        <h1 class="header__heading">
+      {%- endif -%}
+          <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
+            {%- if settings.logo != blank -%}
+              <div class="header__heading-logo-wrapper">
+                {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
+                {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
+                {% capture sizes %}(max-width: {{ settings.logo_width | times: 2 }}px) 50vw, {{ settings.logo_width }}px{% endcapture %}
+                {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
+                {{ settings.logo | image_url: width: 600 | image_tag:
+                  class: 'header__heading-logo motion-reduce',
+                  widths: widths,
+                  height: logo_height,
+                  width: settings.logo_width,
+                  alt: logo_alt,
+                  sizes: sizes,
+                  preload: true
+                }}
+              </div>
+            {%- else -%}
+              <span class="h2">{{ shop.name }}</span>
+            {%- endif -%}
+          </a>
+      {%- if request.page_type == 'index' -%}
+        </h1>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- liquid
+      if section.settings.menu != blank
+        if section.settings.menu_type_desktop == 'dropdown'
+          render 'header-dropdown-menu'
+        elsif section.settings.menu_type_desktop != 'drawer'
+          render 'header-mega-menu'
+        endif
+      endif
+    %}
+
+    {%- if section.settings.logo_position == 'middle-center' -%}
+      {%- if request.page_type == 'index' -%}
+        <h1 class="header__heading">
+      {%- endif -%}
+          <a href="{{ routes.root_url }}" class="header__heading-link link link--text focus-inset">
+            {%- if settings.logo != blank -%}
+              <div class="header__heading-logo-wrapper">
+                {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
+                {%- assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio -%}
+                {% capture sizes %}(min-width: 750px) {{ settings.logo_width }}px, 50vw{% endcapture %}
+                {% capture widths %}{{ settings.logo_width }}, {{ settings.logo_width | times: 1.5 | round }}, {{ settings.logo_width | times: 2 }}{% endcapture %}
+                {{ settings.logo | image_url: width: 600 | image_tag:
+                  class: 'header__heading-logo',
+                  widths: widths,
+                  height: logo_height,
+                  width: settings.logo_width,
+                  alt: logo_alt,
+                  sizes: sizes,
+                  preload: true
+                }}
+              </div>
+            {%- else -%}
+              <span class="h2">{{ shop.name }}</span>
+            {%- endif -%}
+          </a>
+      {%- if request.page_type == 'index' -%}
+        </h1>
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="header__icons{% if section.settings.enable_country_selector or section.settings.enable_language_selector %} header__icons--localization header-localization{% endif %}">
+      <div class="desktop-localization-wrapper">
+        {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+          <localization-form class="small-hide medium-hide" data-prevent-hide>
+            {%- form 'localization', id: 'HeaderCountryForm', class: 'localization-form' -%}
+              <div>
+                <h2 class="visually-hidden" id="HeaderCountryLabel">{{ 'localization.country_label' | t }}</h2>
+                {%- render 'country-localization', localPosition: 'HeaderCountry' -%}
+              </div>
+            {%- endform -%}
+          </localization-form>
+        {% endif %}
+
+      </div>
+      {% render 'header-search', input_id: 'Search-In-Modal' %}
+
+      {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+        <div class="gd-lang-toggle small-hide medium-hide" role="group" aria-label="Language">
+          {%- for lang in localization.available_languages -%}
+            {%- capture form_id -%}HeaderLanguageForm-{{ forloop.index }}{%- endcapture -%}
+            {%- form 'localization', id: form_id, class: 'gd-lang-toggle__form' -%}
+              <input type="hidden" name="locale_code" value="{{ lang.iso_code }}">
+              <button
+                type="submit"
+                class="gd-lang-toggle__btn{% if lang.iso_code == localization.language.iso_code %} is-active{% endif %}"
+                aria-label="{{ lang.endonym_name | escape }}"
+                {% if lang.iso_code == localization.language.iso_code %}aria-current="true"{% endif %}
+              >
+                {{ lang.iso_code | upcase }}
+              </button>
+            {%- endform -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            {% render block %}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </header>
+</{{ header_tag }}>
+
+{%- if settings.cart_type == "notification" -%}
+  {%- render 'cart-notification', color_scheme: section.settings.color_scheme, desktop_menu_type: section.settings.menu_type_desktop -%}
+{%- endif -%}
+
+{% javascript %}
+  class StickyHeader extends HTMLElement {
+    constructor() {
+      super();
+    }
+
+    connectedCallback() {
+      this.header = document.querySelector('.section-header');
+      this.headerIsAlwaysSticky = this.getAttribute('data-sticky-type') === 'always' || this.getAttribute('data-sticky-type') === 'reduce-logo-size';
+      this.headerBounds = {};
+
+      this.setHeaderHeight();
+
+      window.matchMedia('(max-width: 990px)').addEventListener('change', this.setHeaderHeight.bind(this));
+
+      if (this.headerIsAlwaysSticky) {
+        this.header.classList.add('shopify-section-header-sticky');
+      };
+
+      this.currentScrollTop = 0;
+      this.preventReveal = false;
+      this.predictiveSearch = this.querySelector('predictive-search');
+
+      this.onScrollHandler = this.onScroll.bind(this);
+      this.hideHeaderOnScrollUp = () => this.preventReveal = true;
+
+      this.addEventListener('preventHeaderReveal', this.hideHeaderOnScrollUp);
+      window.addEventListener('scroll', this.onScrollHandler, false);
+
+      this.createObserver();
+    }
+
+    setHeaderHeight() {
+      document.documentElement.style.setProperty('--header-height', `${this.header.offsetHeight}px`);
+    }
+
+    disconnectedCallback() {
+      this.removeEventListener('preventHeaderReveal', this.hideHeaderOnScrollUp);
+      window.removeEventListener('scroll', this.onScrollHandler);
+    }
+
+    createObserver() {
+      let observer = new IntersectionObserver((entries, observer) => {
+        this.headerBounds = entries[0].intersectionRect;
+        observer.disconnect();
+      });
+
+      observer.observe(this.header);
+    }
+
+    onScroll() {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+      if (this.predictiveSearch && this.predictiveSearch.isOpen) return;
+
+      if (scrollTop > this.currentScrollTop && scrollTop > this.headerBounds.bottom) {
+        this.header.classList.add('scrolled-past-header');
+        if (this.preventHide) return;
+        requestAnimationFrame(this.hide.bind(this));
+      } else if (scrollTop < this.currentScrollTop && scrollTop > this.headerBounds.bottom) {
+        this.header.classList.add('scrolled-past-header');
+        if (!this.preventReveal) {
+          requestAnimationFrame(this.reveal.bind(this));
+        } else {
+          window.clearTimeout(this.isScrolling);
+
+          this.isScrolling = setTimeout(() => {
+            this.preventReveal = false;
+          }, 66);
+
+          requestAnimationFrame(this.hide.bind(this));
+        }
+      } else if (scrollTop <= this.headerBounds.top) {
+        this.header.classList.remove('scrolled-past-header');
+        requestAnimationFrame(this.reset.bind(this));
+      }
+
+      this.currentScrollTop = scrollTop;
+    }
+
+    hide() {
+      if (this.headerIsAlwaysSticky) return;
+      this.header.classList.add('shopify-section-header-hidden', 'shopify-section-header-sticky');
+      this.closeMenuDisclosure();
+      this.closeSearchModal();
+    }
+
+    reveal() {
+      if (this.headerIsAlwaysSticky) return;
+      this.header.classList.add('shopify-section-header-sticky', 'animate');
+      this.header.classList.remove('shopify-section-header-hidden');
+    }
+
+    reset() {
+      if (this.headerIsAlwaysSticky) return;
+      this.header.classList.remove('shopify-section-header-hidden', 'shopify-section-header-sticky', 'animate');
+    }
+
+    closeMenuDisclosure() {
+      this.disclosures = this.disclosures || this.header.querySelectorAll('header-menu');
+      this.disclosures.forEach(disclosure => disclosure.close());
+    }
+
+    closeSearchModal() {
+      this.searchModal = this.searchModal || this.header.querySelector('details-modal');
+      this.searchModal.close(false);
+    }
+  }
+
+  customElements.define('sticky-header', StickyHeader);
+{% endjavascript %}
+
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    {% if settings.logo %}
+      "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% endif %}
+    "sameAs": [
+      {{ settings.social_twitter_link | json }},
+      {{ settings.social_facebook_link | json }},
+      {{ settings.social_pinterest_link | json }},
+      {{ settings.social_instagram_link | json }},
+      {{ settings.social_tiktok_link | json }},
+      {{ settings.social_tumblr_link | json }},
+      {{ settings.social_snapchat_link | json }},
+      {{ settings.social_youtube_link | json }},
+      {{ settings.social_vimeo_link | json }}
+    ],
+    "url": {{ request.origin | append: page.url | json }}
+  }
+</script>
+
+{%- if request.page_type == 'index' -%}
+  {% assign potential_action_target = request.origin | append: routes.search_url | append: "?q={search_term_string}" %}
+  <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ potential_action_target | json }},
+        "query-input": "required name=search_term_string"
+      },
+      "url": {{ request.origin | append: page.url | json }}
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "select",
+      "id": "logo_position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "t:sections.header.settings.logo_position.options__2.label"
+        },
+        {
+          "value": "top-center",
+          "label": "t:sections.header.settings.logo_position.options__3.label"
+        },
+        {
+          "value": "middle-left",
+          "label": "t:sections.header.settings.logo_position.options__1.label"
+        },
+        {
+          "value": "middle-center",
+          "label": "t:sections.header.settings.logo_position.options__4.label"
+        }
+      ],
+      "default": "middle-left",
+      "label": "t:sections.header.settings.logo_position.label",
+      "info": "t:sections.header.settings.logo_help.content"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_position",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:sections.header.settings.mobile_logo_position.options__1.label"
+        },
+        {
+          "value": "left",
+          "label": "t:sections.header.settings.mobile_logo_position.options__2.label"
+        }
+      ],
+      "default": "center",
+      "label": "t:sections.header.settings.mobile_logo_position.label"
+    },    
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "main-menu",
+      "label": "t:sections.header.settings.menu.label"
+    },
+    {
+      "type": "select",
+      "id": "menu_type_desktop",
+      "options": [
+        {
+          "value": "dropdown",
+          "label": "t:sections.header.settings.menu_type_desktop.options__1.label"
+        },
+        {
+          "value": "mega",
+          "label": "t:sections.header.settings.menu_type_desktop.options__2.label"
+        },
+        {
+          "value": "drawer",
+          "label": "t:sections.header.settings.menu_type_desktop.options__3.label"
+        }
+      ],
+      "default": "dropdown",
+      "label": "t:sections.header.settings.menu_type_desktop.label"
+    },
+    {
+      "type": "select",
+      "id": "sticky_header_type",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sections.header.settings.sticky_header_type.options__1.label"
+        },
+        {
+          "value": "on-scroll-up",
+          "label": "t:sections.header.settings.sticky_header_type.options__2.label"
+        },
+        {
+          "value": "always",
+          "label": "t:sections.header.settings.sticky_header_type.options__3.label"
+        },
+        {
+          "value": "reduce-logo-size",
+          "label": "t:sections.header.settings.sticky_header_type.options__4.label"
+        }
+      ],
+      "default": "on-scroll-up",
+      "label": "t:sections.header.settings.sticky_header_type.label"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_line_separator",
+      "default": true,
+      "label": "t:sections.header.settings.show_line_separator.label"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header__1.content"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sections.all.colors.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color_scheme",
+      "id": "menu_color_scheme",
+      "label": "t:sections.header.settings.menu_color_scheme.label",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header__utilities.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector",
+      "default": true,
+      "label": "t:sections.header.settings.enable_country_selector.label",
+      "info":"t:sections.header.settings.enable_country_selector.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": true,
+      "label": "t:sections.header.settings.enable_language_selector.label",
+      "info":"t:sections.header.settings.enable_language_selector.info"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_customer_avatar",
+      "default": true,
+      "label": "t:sections.header.settings.enable_customer_avatar.label",
+      "info": "t:sections.header.settings.enable_customer_avatar.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.spacing"
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.header.settings.margin_bottom.label",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "t:sections.all.padding.section_padding_heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 36,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 36,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.all.padding.padding_bottom",
+      "default": 20
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ]
+}
+{% endschema %}

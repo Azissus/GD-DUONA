@@ -1,0 +1,474 @@
+{% assign section_id = section.id %}
+
+<section id="GD-Markets-{{ section_id }}" class="gd-markets color-{{ section.settings.color_scheme }} gradient">
+  <div class="gd-markets__inner page-width">
+
+    {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.text != blank %}
+      <div class="gd-markets__intro gd-markets__intro--{{ section.settings.intro_alignment }} gd-reveal" data-reveal>
+        {% if section.settings.eyebrow != blank %}
+          <span class="gd-markets__eyebrow">{{ section.settings.eyebrow }}</span>
+        {% endif %}
+        {% if section.settings.heading != blank %}
+          <h2 class="gd-markets__heading">{{ section.settings.heading }}</h2>
+        {% endif %}
+        {% if section.settings.text != blank %}
+          <div class="gd-markets__text rte">{{ section.settings.text }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if section.blocks.size > 0 %}
+      <div class="gd-markets__grid">
+        {% for block in section.blocks %}
+          <article class="gd-markets__card gd-reveal" {{ block.shopify_attributes }} data-reveal style="--gd-reveal-delay: {{ forloop.index0 | times: 80 }}ms;">
+            <div class="gd-markets__card-head">
+              <span class="gd-markets__pin" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </span>
+              <h3 class="gd-markets__city">{{ block.settings.city }}</h3>
+            </div>
+
+            {% if block.settings.venue != blank %}
+              <p class="gd-markets__venue">{{ block.settings.venue }}</p>
+            {% endif %}
+
+            {% if block.settings.address != blank %}
+              <div class="gd-markets__address rte">{{ block.settings.address }}</div>
+            {% endif %}
+
+            {% if block.settings.days != blank or block.settings.hours != blank %}
+              <div class="gd-markets__schedule">
+                {% if block.settings.days != blank %}
+                  <div class="gd-markets__days">{{ block.settings.days }}</div>
+                {% endif %}
+                {% if block.settings.hours != blank %}
+                  <div class="gd-markets__hours">{{ block.settings.hours }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if block.settings.map_link != blank %}
+              <a class="gd-markets__link" href="{{ block.settings.map_link }}" target="_blank" rel="noopener">
+                {{ block.settings.map_label | default: 'Open in maps' }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<style>
+  #GD-Markets-{{ section_id }} {
+    --gd-max: {{ section.settings.max_width }}px;
+    --gd-pad-top: {{ section.settings.padding_top }}px;
+    --gd-pad-bottom: {{ section.settings.padding_bottom }}px;
+    --gd-accent: {{ section.settings.accent_color }};
+    --gd-card-bg: {{ section.settings.card_bg }};
+    --gd-card-border: {{ section.settings.card_border }};
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__inner {
+    max-width: var(--gd-max);
+    margin: 0 auto;
+    padding-top: var(--gd-pad-top);
+    padding-bottom: var(--gd-pad-bottom);
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__intro {
+    max-width: 840px;
+    margin: 0 auto 96px;
+  }
+  #GD-Markets-{{ section_id }} .gd-markets__intro--left   { text-align: left; margin-left: 0; }
+  #GD-Markets-{{ section_id }} .gd-markets__intro--center { text-align: center; }
+
+  #GD-Markets-{{ section_id }} .gd-markets__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--gd-accent);
+    margin-bottom: 28px;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 36px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+    margin-right: 14px;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__heading {
+    margin: 0;
+    font-size: clamp(40px, 6.5vw, 88px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 400;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__text {
+    margin-top: 24px;
+    font-size: clamp(16px, 1.3vw, 19px);
+    line-height: 1.68;
+    opacity: 0.78;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__text p { margin: 0; }
+
+  #GD-Markets-{{ section_id }} .gd-markets__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 28px 28px 32px;
+    border-radius: 18px;
+    border: 1px solid var(--gd-card-border);
+    background: var(--gd-card-bg);
+    transition: transform 320ms cubic-bezier(.2,.8,.2,1), box-shadow 320ms ease, border-color 320ms ease;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gd-accent);
+    box-shadow: 0 14px 34px rgba(32, 24, 18, 0.08);
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__pin {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gd-accent);
+    color: #FAF6EF;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__city {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__venue {
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__address {
+    font-size: 14px;
+    line-height: 1.55;
+    opacity: 0.72;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__address p { margin: 0; }
+
+  #GD-Markets-{{ section_id }} .gd-markets__schedule {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--gd-card-border);
+    margin-top: 8px;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__days {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gd-accent);
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__hours {
+    font-size: 13px;
+    opacity: 0.78;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    color: var(--gd-accent);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: gap 220ms ease;
+  }
+
+  #GD-Markets-{{ section_id }} .gd-markets__link:hover {
+    gap: 10px;
+  }
+
+  @media screen and (max-width: 989px) {
+    #GD-Markets-{{ section_id }} .gd-markets__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #GD-Markets-{{ section_id }} .gd-markets__grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    #GD-Markets-{{ section_id }} .gd-markets__card {
+      padding: 22px 22px 26px;
+    }
+    #GD-Markets-{{ section_id }} .gd-markets__intro {
+      margin-bottom: 32px;
+    }
+  }
+
+  #GD-Markets-{{ section_id }} .gd-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 700ms cubic-bezier(.2,.8,.2,1),
+      transform 700ms cubic-bezier(.2,.8,.2,1);
+    transition-delay: var(--gd-reveal-delay, 0ms);
+  }
+
+  #GD-Markets-{{ section_id }} .gd-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #GD-Markets-{{ section_id }} .gd-reveal,
+    #GD-Markets-{{ section_id }} .gd-markets__card,
+    #GD-Markets-{{ section_id }} .gd-markets__link {
+      transition: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('GD-Markets-{{ section_id }}');
+    if (!root) return;
+    const items = root.querySelectorAll('[data-reveal]');
+    if (!items.length) return;
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+      items.forEach((it) => obs.observe(it));
+    } else {
+      items.forEach((it) => it.classList.add('is-visible'));
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "GD Markets",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Local markets"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Where to find our bread."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Intro text",
+      "default": "<p>You'll find us at the following city markets. Come by, say hello, and bring a loaf home.</p>"
+    },
+    {
+      "type": "select",
+      "id": "intro_alignment",
+      "label": "Intro alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#8B4A2E"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card background",
+      "default": "#FAF6EF"
+    },
+    {
+      "type": "color",
+      "id": "card_border",
+      "label": "Card border",
+      "default": "#E8DEC8"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 32,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 32,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    }
+  ],
+  "blocks": [
+    {
+      "type": "market",
+      "name": "Market",
+      "settings": [
+        {
+          "type": "text",
+          "id": "city",
+          "label": "City",
+          "default": "Vilnius"
+        },
+        {
+          "type": "text",
+          "id": "venue",
+          "label": "Venue / market name",
+          "default": "Kalvarijų turgus"
+        },
+        {
+          "type": "richtext",
+          "id": "address",
+          "label": "Address",
+          "default": "<p>Kalvarijų g. 61<br>LT-09306 Vilnius</p>"
+        },
+        {
+          "type": "text",
+          "id": "days",
+          "label": "Days",
+          "default": "Sat · Sun"
+        },
+        {
+          "type": "text",
+          "id": "hours",
+          "label": "Hours",
+          "default": "8:00 – 14:00"
+        },
+        {
+          "type": "text",
+          "id": "map_label",
+          "label": "Map link label",
+          "default": "Open in maps"
+        },
+        {
+          "type": "url",
+          "id": "map_link",
+          "label": "Map link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "GD Markets",
+      "blocks": [
+        {
+          "type": "market",
+          "settings": {
+            "city": "Vilnius",
+            "venue": "Kalvarijų turgus",
+            "address": "<p>Kalvarijų g. 61<br>LT-09306 Vilnius</p>",
+            "days": "Sat · Sun",
+            "hours": "8:00 – 14:00"
+          }
+        },
+        {
+          "type": "market",
+          "settings": {
+            "city": "Kaunas",
+            "venue": "Centrinis turgus",
+            "address": "<p>Pramonės pr. 16<br>LT-51175 Kaunas</p>",
+            "days": "Sat",
+            "hours": "7:00 – 13:00"
+          }
+        },
+        {
+          "type": "market",
+          "settings": {
+            "city": "Klaipėda",
+            "venue": "Senasis turgus",
+            "address": "<p>Turgaus a. 13<br>LT-91247 Klaipėda</p>",
+            "days": "Sun",
+            "hours": "8:00 – 14:00"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
