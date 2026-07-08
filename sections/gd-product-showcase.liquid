@@ -1,813 +1,581 @@
-{% assign section_id = section.id %}
-{% assign scene_count = section.blocks.size %}
+{%- comment -%}
+==============================================================================
+gd-product-showcase.liquid  —  v2 editorial layout (2026-06-04)
 
-<section id="GD-Showcase-{{ section_id }}" class="gd-scenes color-{{ section.settings.color_scheme }} gradient">
-  {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.text != blank %}
-    <div class="gd-scenes__intro-wrap">
-      <div class="gd-scenes__intro gd-scenes__intro--{{ section.settings.intro_alignment }} gd-reveal" data-reveal>
-        {% if section.settings.eyebrow != blank %}
-          <span class="gd-scenes__eyebrow">{{ section.settings.eyebrow }}</span>
-        {% endif %}
-        {% if section.settings.heading != blank %}
-          <h2 class="gd-scenes__heading">{{ section.settings.heading }}</h2>
-        {% endif %}
-        {% if section.settings.text != blank %}
-          <div class="gd-scenes__text rte">{{ section.settings.text }}</div>
-        {% endif %}
-      </div>
-    </div>
-  {% endif %}
+Hero photo with an overlapping text card (anchored to a corner, overhanging
+the edge). Product grid below stays as the SKU display. Mobile stacks the
+card below the photo, full width.
 
-  {% if scene_count > 0 %}
-    <div class="gd-scenes__track" data-gd-scenes style="height: calc({{ scene_count }} * var(--gd-scene-vh));">
-      <div class="gd-scenes__stage">
-        {% for block in section.blocks %}
-          <article
-            class="gd-scenes__scene"
-            data-scene-index="{{ forloop.index0 }}"
-            {{ block.shopify_attributes }}
-          >
-            <div class="gd-scenes__bg">
-              {% if block.settings.image != blank %}
-                {{
-                  block.settings.image
-                  | image_url: width: 2400
-                  | image_tag:
-                    class: 'gd-scenes__image',
-                    loading: 'lazy',
-                    widths: '750, 1100, 1500, 1800, 2400',
-                    sizes: '100vw',
-                    alt: block.settings.title | escape
-                }}
-              {% else %}
-                <div class="gd-scenes__image-placeholder">
-                  {{ 'lifestyle-1' | placeholder_svg_tag: 'gd-scenes__placeholder-svg' }}
-                </div>
-              {% endif %}
-            </div>
-            <div class="gd-scenes__overlay" aria-hidden="true"></div>
-            <div class="gd-scenes__content gd-scenes__content--{{ block.settings.text_position | default: 'center' }}">
-              <div class="gd-scenes__content-inner">
-                {% if block.settings.eyebrow != blank %}
-                  <span class="gd-scenes__scene-eyebrow">{{ block.settings.eyebrow }}</span>
-                {% endif %}
-                {% if block.settings.title != blank %}
-                  <h3 class="gd-scenes__scene-title">{{ block.settings.title }}</h3>
-                {% endif %}
-                {% if block.settings.description != blank %}
-                  <div class="gd-scenes__scene-desc rte">{{ block.settings.description }}</div>
-                {% endif %}
-                {% if block.settings.tags != blank %}
-                  <ul class="gd-scenes__tags" role="list">
-                    {% assign tag_list = block.settings.tags | split: ',' %}
-                    {% for tag in tag_list %}
-                      <li class="gd-scenes__tag">{{ tag | strip }}</li>
-                    {% endfor %}
-                  </ul>
-                {% endif %}
-                {% if block.settings.cta_label != blank and block.settings.cta_link != blank %}
-                  <a class="gd-scenes__cta" href="{{ block.settings.cta_link }}">
-                    {{ block.settings.cta_label }}
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                  </a>
-                {% endif %}
-              </div>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
+Block type `product_item` preserved so existing homepage settings survive.
+==============================================================================
+{%- endcomment -%}
 
-      {% if scene_count > 1 %}
-        <div class="gd-scenes__dots" aria-hidden="true">
-          {% for block in section.blocks %}
-            <span class="gd-scenes__dot" data-dot-index="{{ forloop.index0 }}"></span>
-          {% endfor %}
-        </div>
-      {% endif %}
-    </div>
-  {% endif %}
-</section>
+{%- liquid
+  assign sid = section.id
+  assign cols_d = section.settings.columns_desktop | default: 4
+  assign grid_gap = section.settings.grid_gap | default: 24
+  assign cols_d_minus_one = cols_d | minus: 1
+
+  assign card_pos = section.settings.card_position | default: 'bottom-right'
+  assign card_offset_x = section.settings.card_offset_x | default: 40
+  assign card_offset_y = section.settings.card_offset_y | default: 40
+  assign card_max_width = section.settings.card_max_width | default: 380
+  assign card_padding = section.settings.card_padding | default: 36
+-%}
 
 <style>
-  #GD-Showcase-{{ section_id }} {
-    --gd-max: {{ section.settings.max_width }}px;
-    --gd-pad-top: {{ section.settings.padding_top }}px;
-    --gd-pad-bottom: {{ section.settings.padding_bottom }}px;
-    --gd-accent: {{ section.settings.accent_color }};
-    --gd-accent-soft: {{ section.settings.accent_soft_color }};
-    --gd-scene-text: {{ section.settings.scene_text_color }};
-    --gd-overlay-top: {{ section.settings.overlay_top | divided_by: 100.0 }};
-    --gd-overlay-bottom: {{ section.settings.overlay_bottom | divided_by: 100.0 }};
-    --gd-scene-vh: {{ section.settings.scene_scroll_vh }}vh;
+  .gd-showcase-{{ sid }} {
+    --gd-bg: {{ section.settings.bg_color | default: '#FAF6EF' }};
+    --gd-text: {{ section.settings.text_color | default: '#201812' }};
+    --gd-muted: {{ section.settings.muted_color | default: '#8B4A2E' }};
+    --gd-link: {{ section.settings.link_color | default: '#8B4A2E' }};
+    --gd-image-bg: {{ section.settings.image_bg | default: '#F2EAD9' }};
+    --gd-card-bg: {{ section.settings.card_bg_color | default: '#FAF6EF' }};
+    --gd-card-text: {{ section.settings.card_text_color | default: '#201812' }};
+
+    background: var(--gd-bg);
+    color: var(--gd-text);
+    padding-top: {{ section.settings.padding_top | default: 80 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | default: 80 }}px;
   }
 
-  #GD-Showcase-{{ section_id }} .gd-scenes__intro-wrap {
-    max-width: var(--gd-max);
-    margin: 0 auto;
-    padding: var(--gd-pad-top) 32px 72px;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__intro {
-    max-width: 860px;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__intro--center {
-    margin: 0 auto;
-    text-align: center;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__intro--left {
-    margin-left: 0;
-    text-align: left;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__eyebrow {
-    display: inline-flex;
-    align-items: center;
-    font-size: 13px;
-    line-height: 1;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    font-weight: 500;
-    color: var(--gd-accent);
-    margin-bottom: 28px;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__eyebrow::before {
-    content: "";
-    display: inline-block;
-    width: 36px;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.6;
-    margin-right: 14px;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__heading {
-    margin: 0;
-    font-size: clamp(40px, 6.5vw, 88px);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    font-weight: 400;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__text {
-    margin-top: 24px;
-    font-size: clamp(16px, 1.3vw, 19px);
-    line-height: 1.68;
-    opacity: 0.78;
-    max-width: 640px;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__intro--center .gd-scenes__text {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__text p {
-    margin: 0 0 0.4em;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition:
-      opacity 1000ms cubic-bezier(.2,.8,.2,1),
-      transform 1000ms cubic-bezier(.2,.8,.2,1);
-  }
-  #GD-Showcase-{{ section_id }} .gd-reveal.is-visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__track {
+  /* ---------------- Editorial hero + overlapping text card ---------------- */
+  .gd-showcase-{{ sid }} .gd-showcase__editorial {
     position: relative;
-    margin-bottom: var(--gd-pad-bottom);
+    {% if section.settings.hero_width == 'fullbleed' %}
+      max-width: none;
+      margin: 0 0 64px;
+      padding: 0;
+    {% else %}
+      max-width: 1480px;
+      margin: 0 auto 64px;
+      padding: 0 24px;
+    {% endif %}
   }
 
-  #GD-Showcase-{{ section_id }} .gd-scenes__stage {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
+  .gd-showcase-{{ sid }} .gd-showcase__editorial-inner {
+    position: relative;
+  }
+
+  .gd-showcase-{{ sid }} .gd-showcase__hero-frame {
+    position: relative;
+    width: 100%;
+    height: {{ section.settings.hero_height_desktop | default: 60 }}vh;
+    min-height: 440px;
     overflow: hidden;
+    border-radius: {% if section.settings.hero_width == 'fullbleed' %}0{% else %}4px{% endif %};
+    background: var(--gd-image-bg);
   }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__scene {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    will-change: opacity;
-    pointer-events: none;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__scene.is-visible {
-    pointer-events: auto;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    background: var(--gd-accent-soft);
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__image,
-  #GD-Showcase-{{ section_id }} .gd-scenes__placeholder-svg {
+  .gd-showcase-{{ sid }} .gd-showcase__hero-frame img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: {{ section.settings.hero_focus | default: 'center center' }};
     display: block;
   }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__image-placeholder {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__overlay {
+  .gd-showcase-{{ sid }} .gd-showcase__hero-overlay {
     position: absolute;
     inset: 0;
-    z-index: 1;
-    background: linear-gradient(
-      180deg,
-      rgba(20, 12, 8, var(--gd-overlay-top)) 0%,
-      rgba(20, 12, 8, var(--gd-overlay-bottom)) 100%
-    );
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__content {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 80px 48px;
-    color: var(--gd-scene-text);
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__content--left {
-    justify-content: flex-start;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__content--right {
-    justify-content: flex-end;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__content--left .gd-scenes__content-inner {
-    text-align: left;
-  }
-  #GD-Showcase-{{ section_id }} .gd-scenes__content--right .gd-scenes__content-inner {
-    text-align: right;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__content-inner {
-    max-width: 560px;
-    text-align: center;
-    padding: 40px 44px;
-    border-radius: 24px;
-    background: rgba(20, 12, 8, 0.28);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
-    transform: translateY(18px);
-    opacity: 0;
-    transition:
-      opacity 900ms cubic-bezier(.2,.8,.2,1),
-      transform 900ms cubic-bezier(.2,.8,.2,1);
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__scene.is-visible .gd-scenes__content-inner {
-    opacity: 1;
-    transform: none;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__scene-eyebrow {
-    display: inline-block;
-    font-size: 12px;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    font-weight: 500;
-    opacity: 0.9;
-    margin-bottom: 22px;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__scene-title {
-    margin: 0 0 20px;
-    font-size: clamp(44px, 7vw, 96px);
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-    font-weight: 400;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__scene-desc {
-    font-size: clamp(16px, 1.25vw, 19px);
-    line-height: 1.65;
-    opacity: 0.92;
-    max-width: 56ch;
-    margin: 0 auto;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__scene-desc p {
-    margin: 0 0 0.5em;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__tags {
-    list-style: none;
-    padding: 0;
-    margin: 26px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__tag {
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__cta {
-    margin-top: 32px;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 28px;
-    border-radius: 999px;
-    background: var(--gd-scene-text);
-    color: #140C08;
-    font-size: 14px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    font-weight: 500;
-    text-decoration: none;
-    transition: transform 240ms ease, box-shadow 240ms ease;
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__cta:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-  }
-
-  #GD-Showcase-{{ section_id }} .gd-scenes__dots {
-    position: sticky;
-    bottom: 32px;
-    z-index: 3;
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-    padding: 12px 0;
-    margin-top: -60px;
+    background: rgba(0, 0, 0, {{ section.settings.hero_overlay | default: 0 | divided_by: 100.0 }});
     pointer-events: none;
   }
 
-  #GD-Showcase-{{ section_id }} .gd-scenes__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.35);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    transition: background 400ms ease, transform 400ms cubic-bezier(.2,.8,.2,1), width 400ms cubic-bezier(.2,.8,.2,1);
+  /* Floating text card. Absolute on desktop, anchored to a corner, overhangs
+     the photo edge using negative offsets. */
+  .gd-showcase-{{ sid }} .gd-showcase__card {
+    position: absolute;
+    z-index: 2;
+    width: min(calc(100% - 32px), {{ card_max_width }}px);
+    padding: {{ card_padding }}px;
+    background: var(--gd-card-bg);
+    color: var(--gd-card-text);
+    text-align: {{ section.settings.card_text_align | default: 'left' }};
+    {% if section.settings.card_shadow %}
+      box-shadow: 0 18px 60px rgba(32, 24, 18, 0.18);
+    {% endif %}
+    border-radius: 2px;
   }
 
-  #GD-Showcase-{{ section_id }} .gd-scenes__dot.is-active {
-    background: rgba(255, 255, 255, 0.95);
-    width: 28px;
-    border-radius: 999px;
+  {% case card_pos %}
+    {% when 'top-left' %}
+      .gd-showcase-{{ sid }} .gd-showcase__card { top: -{{ card_offset_y }}px; left: -{{ card_offset_x }}px; }
+    {% when 'top-right' %}
+      .gd-showcase-{{ sid }} .gd-showcase__card { top: -{{ card_offset_y }}px; right: -{{ card_offset_x }}px; }
+    {% when 'bottom-left' %}
+      .gd-showcase-{{ sid }} .gd-showcase__card { bottom: -{{ card_offset_y }}px; left: -{{ card_offset_x }}px; }
+    {% else %}
+      .gd-showcase-{{ sid }} .gd-showcase__card { bottom: -{{ card_offset_y }}px; right: -{{ card_offset_x }}px; }
+  {% endcase %}
+
+  .gd-showcase-{{ sid }} .gd-showcase__eyebrow {
+    margin: 0 0 14px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gd-muted);
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__heading {
+    margin: 0 0 14px;
+    font-family: 'Cardo', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(26px, 3.2vw, 40px);
+    line-height: 1.1;
+    color: var(--gd-card-text);
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__body {
+    margin: 0 0 22px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--gd-muted);
   }
 
-  /* Desktop with precise pointer: dots detach from the bottom and follow
-     the cursor while hovering over the stage. */
-  @media (hover: hover) and (pointer: fine) {
-    #GD-Showcase-{{ section_id }} .gd-scenes__dots {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: auto;
-      margin: 0;
-      padding: 10px 14px;
-      background: rgba(20, 12, 8, 0.55);
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-      transform: translate3d(-9999px, -9999px, 0);
-      opacity: 0;
-      transition: opacity 260ms cubic-bezier(.2,.8,.2,1);
-      z-index: 50;
-      pointer-events: none;
-      will-change: transform;
-    }
-
-    #GD-Showcase-{{ section_id }} .gd-scenes__dots.is-cursor-visible {
-      opacity: 1;
-    }
+  /* CTA buttons */
+  .gd-showcase-{{ sid }} .gd-showcase__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 18px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: opacity 220ms ease, background-color 220ms ease, color 220ms ease;
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__cta--primary {
+    background: {{ section.settings.btn_primary_bg | default: '#201812' }};
+    color: {{ section.settings.btn_primary_text | default: '#FAF6EF' }};
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__cta--primary:hover { opacity: 0.85; }
+  .gd-showcase-{{ sid }} .gd-showcase__cta--secondary {
+    background: transparent;
+    color: {{ section.settings.btn_secondary_text | default: '#201812' }};
+    border-color: {{ section.settings.btn_secondary_border | default: '#201812' }};
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__cta--secondary:hover {
+    background: {{ section.settings.btn_secondary_border | default: '#201812' }};
+    color: {{ section.settings.bg_color | default: '#FAF6EF' }};
   }
 
+  /* ---------------- Product grid ---------------- */
+  .gd-showcase-{{ sid }} .gd-showcase__grid-wrap {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: {{ grid_gap }}px;
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__product {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    flex: 0 1 calc((100% - {{ cols_d_minus_one | times: grid_gap }}px) / {{ cols_d }});
+    max-width: calc((100% - {{ cols_d_minus_one | times: grid_gap }}px) / {{ cols_d }});
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__product-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--gd-image-bg);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__product-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__product:hover .gd-showcase__product-media img {
+    transform: scale(1.03);
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__product-title {
+    margin: 14px 0 4px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--gd-text);
+  }
+  .gd-showcase-{{ sid }} .gd-showcase__product-meta {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--gd-link);
+  }
+
+  /* ---------------- Mobile ---------------- */
   @media screen and (max-width: 749px) {
-    #GD-Showcase-{{ section_id }} .gd-scenes__intro-wrap {
-      padding: var(--gd-pad-top) 22px 56px;
+    .gd-showcase-{{ sid }} {
+      padding-top: {{ section.settings.padding_top_mobile | default: 56 }}px;
+      padding-bottom: {{ section.settings.padding_bottom_mobile | default: 56 }}px;
     }
-    #GD-Showcase-{{ section_id }} .gd-scenes__content,
-    #GD-Showcase-{{ section_id }} .gd-scenes__content--left,
-    #GD-Showcase-{{ section_id }} .gd-scenes__content--right {
-      padding: 60px 18px 80px;
-      justify-content: center;
+    .gd-showcase-{{ sid }} .gd-showcase__editorial {
+      margin-bottom: 36px;
+      padding: {% if section.settings.hero_width == 'fullbleed' %}0{% else %}0 16px{% endif %};
     }
-    #GD-Showcase-{{ section_id }} .gd-scenes__content--left .gd-scenes__content-inner,
-    #GD-Showcase-{{ section_id }} .gd-scenes__content--right .gd-scenes__content-inner {
-      text-align: center;
+    .gd-showcase-{{ sid }} .gd-showcase__hero-frame {
+      height: {{ section.settings.hero_height_mobile | default: 55 }}vh;
+      min-height: 320px;
     }
-    #GD-Showcase-{{ section_id }} .gd-scenes__content-inner {
-      padding: 28px 24px;
-      border-radius: 20px;
+    /* Card stacks under the photo, full width, no overhang. */
+    .gd-showcase-{{ sid }} .gd-showcase__card {
+      position: static;
+      width: 100%;
+      max-width: none;
+      margin-top: 0;
+      padding: 24px 20px;
+      box-shadow: none;
+      border-radius: 0;
+      text-align: left;
     }
-    #GD-Showcase-{{ section_id }} .gd-scenes__scene-title {
-      font-size: clamp(36px, 10vw, 64px);
+    .gd-showcase-{{ sid }} .gd-showcase__heading {
+      font-size: clamp(24px, 7vw, 30px);
+    }
+    .gd-showcase-{{ sid }} .gd-showcase__body {
+      font-size: 14px;
+    }
+    .gd-showcase-{{ sid }} .gd-showcase__grid-wrap { padding: 0 16px; }
+    .gd-showcase-{{ sid }} .gd-showcase__grid { gap: 14px; }
+    .gd-showcase-{{ sid }} .gd-showcase__product {
+      flex: 0 1 calc((100% - 14px) / 2);
+      max-width: calc((100% - 14px) / 2);
+    }
+    .gd-showcase-{{ sid }} .gd-showcase__product-title,
+    .gd-showcase-{{ sid }} .gd-showcase__product-meta {
+      font-size: 12.5px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #GD-Showcase-{{ section_id }} .gd-scenes__content-inner {
-      transition: none;
-    }
+    .gd-showcase-{{ sid }} .gd-showcase__product-media img { transition: none; }
   }
 </style>
 
-<script>
-  (() => {
-    const root = document.getElementById('GD-Showcase-{{ section_id }}');
-    if (!root) return;
+<section class="gd-showcase gd-showcase-{{ sid }}" id="GDShowcase-{{ sid }}">
 
-    // Intro reveal
-    const introItems = root.querySelectorAll('.gd-scenes__intro.gd-reveal');
-    if (introItems.length && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-visible');
-            io.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.2 });
-      introItems.forEach((el) => io.observe(el));
-    } else {
-      introItems.forEach((el) => el.classList.add('is-visible'));
-    }
+  {%- if section.settings.hero_image != blank
+        or section.settings.eyebrow != blank
+        or section.settings.heading != blank
+        or section.settings.body != blank
+        or section.settings.cta_label != blank -%}
+    {%- if section.settings.hero_width == 'fullbleed' -%}
+      {%- assign hero_sizes = '100vw' -%}
+    {%- else -%}
+      {%- assign hero_sizes = '(min-width: 1480px) 1432px, calc(100vw - 48px)' -%}
+    {%- endif -%}
 
-    // Scene progression
-    const track = root.querySelector('[data-gd-scenes]');
-    if (!track) return;
-    const scenes = [...track.querySelectorAll('.gd-scenes__scene')];
-    const dots = [...track.querySelectorAll('.gd-scenes__dot')];
-    const count = scenes.length;
-    if (count === 0) return;
+    <div class="gd-showcase__editorial">
+      <div class="gd-showcase__editorial-inner">
+        <div class="gd-showcase__hero-frame">
+          {%- if section.settings.hero_image != blank -%}
+            {%- assign hero_alt = section.settings.hero_image_alt | default: section.settings.heading | default: '' -%}
+            {{ section.settings.hero_image | image_url: width: 2400 | image_tag:
+              loading: 'lazy',
+              decoding: 'async',
+              widths: '750, 1100, 1500, 1800, 2400',
+              sizes: hero_sizes,
+              alt: hero_alt
+            }}
+          {%- endif -%}
+          {%- if section.settings.hero_overlay > 0 -%}
+            <div class="gd-showcase__hero-overlay" aria-hidden="true"></div>
+          {%- endif -%}
+        </div>
 
-    if (count === 1) {
-      scenes[0].style.opacity = 1;
-      scenes[0].classList.add('is-visible');
-      if (dots[0]) dots[0].classList.add('is-active');
-      return;
-    }
+        {%- assign has_p = false -%}
+        {%- assign has_s = false -%}
+        {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}{%- assign has_p = true -%}{%- endif -%}
+        {%- if section.settings.cta_label_2 != blank and section.settings.cta_link_2 != blank -%}{%- assign has_s = true -%}{%- endif -%}
 
-    let ticking = false;
-    let lastActiveIndex = -1;
+        {%- if section.settings.eyebrow != blank
+              or section.settings.heading != blank
+              or section.settings.body != blank
+              or has_p or has_s -%}
+          <div class="gd-showcase__card">
+            {%- if section.settings.eyebrow != blank -%}
+              <p class="gd-showcase__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+            {%- endif -%}
+            {%- if section.settings.heading != blank -%}
+              <h2 class="gd-showcase__heading">{{ section.settings.heading | escape }}</h2>
+            {%- endif -%}
+            {%- if section.settings.body != blank -%}
+              <p class="gd-showcase__body">{{ section.settings.body | escape | newline_to_br }}</p>
+            {%- endif -%}
+            {%- if has_p or has_s -%}
+              <div class="gd-showcase__actions">
+                {%- if has_p -%}
+                  <a class="gd-showcase__cta gd-showcase__cta--primary" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label | escape }}</a>
+                {%- endif -%}
+                {%- if has_s -%}
+                  <a class="gd-showcase__cta gd-showcase__cta--secondary" href="{{ section.settings.cta_link_2 }}">{{ section.settings.cta_label_2 | escape }}</a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
 
-    // Each scene "dwells" at full opacity across ±DWELL of its peak,
-    // then linearly fades over FADE before reaching 0. Increasing DWELL
-    // keeps scenes fully visible longer before the crossfade begins.
-    const DWELL = 0.42;
-    const FADE = 0.42;
+  {%- if section.blocks.size > 0 -%}
+    <div class="gd-showcase__grid-wrap">
+      <div class="gd-showcase__grid">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'product_item' -%}
+            {%- assign product = all_products[block.settings.product] -%}
+            {%- assign card_title = block.settings.title_override | default: product.title -%}
+            {%- assign card_image = block.settings.image_override | default: product.featured_image -%}
+            {%- assign card_url = product.url -%}
+            {%- if block.settings.link_override != blank -%}{%- assign card_url = block.settings.link_override -%}{%- endif -%}
 
-    function computeAndApply() {
-      const rect = track.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      const raw = total > 0 ? -rect.top / total : 0;
-      const progress = Math.max(0, Math.min(1, raw));
-      // sceneProgress spans 0..(count-1); each integer is a scene at peak.
-      const sceneProgress = progress * (count - 1);
+            {%- if card_url != blank -%}
+              <a class="gd-showcase__product" href="{{ card_url }}" {{ block.shopify_attributes }}>
+            {%- else -%}
+              <div class="gd-showcase__product" {{ block.shopify_attributes }}>
+            {%- endif -%}
 
-      let activeIndex = Math.round(sceneProgress);
-      if (activeIndex < 0) activeIndex = 0;
-      if (activeIndex > count - 1) activeIndex = count - 1;
+              <div class="gd-showcase__product-media">
+                {%- if card_image != blank -%}
+                  {{ card_image | image_url: width: 1200 | image_tag:
+                    loading: 'lazy',
+                    decoding: 'async',
+                    widths: '300, 450, 600, 900, 1200',
+                    sizes: '(min-width: 750px) 22vw, 50vw',
+                    alt: card_title
+                  }}
+                {%- endif -%}
+              </div>
 
-      scenes.forEach((scene, i) => {
-        const distance = Math.abs(sceneProgress - i);
-        let opacity;
-        if (distance <= DWELL) {
-          opacity = 1;
-        } else if (distance < DWELL + FADE) {
-          opacity = 1 - (distance - DWELL) / FADE;
-        } else {
-          opacity = 0;
-        }
-        scene.style.opacity = opacity.toFixed(3);
-      });
+              {%- if card_title != blank -%}
+                <h3 class="gd-showcase__product-title">{{ card_title | escape }}</h3>
+              {%- endif -%}
 
-      if (activeIndex !== lastActiveIndex) {
-        scenes.forEach((s, i) => s.classList.toggle('is-visible', i === activeIndex));
-        dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIndex));
-        lastActiveIndex = activeIndex;
-      }
+              {%- if block.settings.subtitle_override != blank -%}
+                <p class="gd-showcase__product-meta">{{ block.settings.subtitle_override | escape }}</p>
+              {%- elsif product != blank and block.settings.hide_price == false -%}
+                <p class="gd-showcase__product-meta">{{ product.price | money }}</p>
+              {%- endif -%}
 
-      ticking = false;
-    }
-
-    function onScroll() {
-      if (!ticking) {
-        requestAnimationFrame(computeAndApply);
-        ticking = true;
-      }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    computeAndApply();
-
-    // Cursor-attached dots on desktop only.
-    const dotsEl = track.querySelector('.gd-scenes__dots');
-    const fineCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (dotsEl && fineCursor) {
-      let targetX = 0, targetY = 0;
-      let currentX = 0, currentY = 0;
-      let cursorActive = false;
-      let cursorRaf = null;
-      const OFFSET_X = 22;
-      const OFFSET_Y = 22;
-      const LERP = 0.2;
-
-      function cursorTick() {
-        currentX += (targetX - currentX) * LERP;
-        currentY += (targetY - currentY) * LERP;
-        dotsEl.style.transform = 'translate3d(' + currentX.toFixed(1) + 'px, ' + currentY.toFixed(1) + 'px, 0)';
-        const close = Math.abs(targetX - currentX) < 0.5 && Math.abs(targetY - currentY) < 0.5;
-        if (cursorActive || !close) {
-          cursorRaf = requestAnimationFrame(cursorTick);
-        } else {
-          cursorRaf = null;
-        }
-      }
-
-      track.addEventListener('pointerenter', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        cursorActive = true;
-        dotsEl.classList.add('is-cursor-visible');
-        // Snap to current cursor first time so it doesn't fly in from origin
-        targetX = e.clientX + OFFSET_X;
-        targetY = e.clientY + OFFSET_Y;
-        if (currentX === 0 && currentY === 0) {
-          currentX = targetX;
-          currentY = targetY;
-        }
-        if (!cursorRaf) cursorRaf = requestAnimationFrame(cursorTick);
-      });
-
-      track.addEventListener('pointerleave', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        cursorActive = false;
-        dotsEl.classList.remove('is-cursor-visible');
-      });
-
-      track.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        targetX = e.clientX + OFFSET_X;
-        targetY = e.clientY + OFFSET_Y;
-        if (!cursorRaf) cursorRaf = requestAnimationFrame(cursorTick);
-      });
-    }
-  })();
-</script>
+            {%- if card_url != blank -%}
+              </a>
+            {%- else -%}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+</section>
 
 {% schema %}
 {
   "name": "GD Product showcase",
   "tag": "section",
-  "class": "section",
+  "class": "section gd-showcase-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 8,
   "settings": [
+    { "type": "header", "content": "Hero photo" },
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image" },
+    { "type": "text", "id": "hero_image_alt", "label": "Hero image alt text" },
     {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "Eyebrow",
-      "default": "Our breads"
-    },
-    {
-      "type": "text",
-      "id": "heading",
-      "label": "Heading",
-      "default": "Simple ingredients. Ancient methods."
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "Intro text",
-      "default": "<p>Every loaf and pastry that leaves our wood-fired oven carries a story of place, season, and patience.</p>"
+      "type": "select",
+      "id": "hero_focus",
+      "label": "Image focus",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ],
+      "default": "center center"
     },
     {
       "type": "select",
-      "id": "intro_alignment",
-      "label": "Intro alignment",
+      "id": "hero_width",
+      "label": "Hero width",
+      "options": [
+        { "value": "contained", "label": "Contained (1480px, padded)" },
+        { "value": "fullbleed", "label": "Full bleed (edge-to-edge)" }
+      ],
+      "default": "contained"
+    },
+    {
+      "type": "range",
+      "id": "hero_height_desktop",
+      "label": "Hero height (desktop)",
+      "min": 40, "max": 100, "step": 5, "default": 60, "unit": "vh"
+    },
+    {
+      "type": "range",
+      "id": "hero_height_mobile",
+      "label": "Hero height (mobile)",
+      "min": 30, "max": 90, "step": 5, "default": 55, "unit": "vh"
+    },
+    {
+      "type": "range",
+      "id": "hero_overlay",
+      "label": "Hero overlay opacity",
+      "info": "Darken the photo behind the card to improve contrast.",
+      "min": 0, "max": 70, "step": 5, "default": 0, "unit": "%"
+    },
+
+    { "type": "header", "content": "Floating text card" },
+    {
+      "type": "select",
+      "id": "card_position",
+      "label": "Card anchor",
+      "options": [
+        { "value": "top-left",     "label": "Top left" },
+        { "value": "top-right",    "label": "Top right" },
+        { "value": "bottom-left",  "label": "Bottom left" },
+        { "value": "bottom-right", "label": "Bottom right" }
+      ],
+      "default": "bottom-right"
+    },
+    {
+      "type": "range",
+      "id": "card_offset_x",
+      "label": "Horizontal overhang",
+      "info": "How far the card extends past the photo edge.",
+      "min": 0, "max": 120, "step": 4, "default": 40, "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_offset_y",
+      "label": "Vertical overhang",
+      "min": 0, "max": 120, "step": 4, "default": 40, "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_max_width",
+      "label": "Card max width",
+      "min": 240, "max": 560, "step": 10, "default": 380, "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Card padding",
+      "min": 16, "max": 64, "step": 2, "default": 36, "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "card_text_align",
+      "label": "Card text alignment",
       "options": [
         { "value": "left", "label": "Left" },
-        { "value": "center", "label": "Center" }
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
       ],
-      "default": "center"
+      "default": "left"
     },
     {
-      "type": "header",
-      "content": "Scene behavior"
+      "type": "checkbox",
+      "id": "card_shadow",
+      "label": "Drop shadow under card",
+      "default": true
+    },
+    { "type": "color", "id": "card_bg_color", "label": "Card background", "default": "#FAF6EF" },
+    { "type": "color", "id": "card_text_color", "label": "Card text color", "default": "#201812" },
+
+    { "type": "header", "content": "Card content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "BAKED BY US" },
+    { "type": "text", "id": "heading", "label": "Heading (italic serif)", "default": "Our daily breads." },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body",
+      "default": "Sourdough loaves shaped by hand, slow-fermented overnight, baked in a wood-fired oven each morning."
+    },
+    { "type": "text", "id": "cta_label", "label": "Primary button label", "default": "See the breads" },
+    { "type": "url", "id": "cta_link", "label": "Primary button link" },
+    { "type": "text", "id": "cta_label_2", "label": "Secondary button label", "info": "Optional outlined button next to the primary." },
+    { "type": "url", "id": "cta_link_2", "label": "Secondary button link" },
+    { "type": "color", "id": "btn_primary_bg", "label": "Primary button background", "default": "#201812" },
+    { "type": "color", "id": "btn_primary_text", "label": "Primary button text", "default": "#FAF6EF" },
+    { "type": "color", "id": "btn_secondary_border", "label": "Secondary button border", "default": "#201812" },
+    { "type": "color", "id": "btn_secondary_text", "label": "Secondary button text", "default": "#201812" },
+
+    { "type": "header", "content": "Product grid" },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Cards per row (desktop)",
+      "info": "Mobile is locked to 2 columns.",
+      "min": 2, "max": 6, "step": 1, "default": 4
     },
     {
       "type": "range",
-      "id": "scene_scroll_vh",
-      "label": "Scroll height per scene",
-      "info": "Higher = slower scene change.",
-      "min": 80,
-      "max": 200,
-      "step": 10,
-      "unit": "vh",
-      "default": 100
+      "id": "grid_gap",
+      "label": "Card gap (desktop)",
+      "min": 8, "max": 48, "step": 2, "default": 24, "unit": "px"
     },
-    {
-      "type": "color",
-      "id": "scene_text_color",
-      "label": "Scene text & CTA color",
-      "default": "#FAF6EF"
-    },
-    {
-      "type": "range",
-      "id": "overlay_top",
-      "label": "Overlay opacity (top)",
-      "min": 0,
-      "max": 80,
-      "step": 5,
-      "unit": "%",
-      "default": 25
-    },
-    {
-      "type": "range",
-      "id": "overlay_bottom",
-      "label": "Overlay opacity (bottom)",
-      "min": 0,
-      "max": 90,
-      "step": 5,
-      "unit": "%",
-      "default": 55
-    },
-    {
-      "type": "header",
-      "content": "Theme"
-    },
-    {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "Color scheme (intro only)",
-      "default": "scheme-1"
-    },
-    {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Intro accent",
-      "default": "#8B4A2E"
-    },
-    {
-      "type": "color",
-      "id": "accent_soft_color",
-      "label": "Image fallback bg",
-      "default": "#F2EAD9"
-    },
-    {
-      "type": "range",
-      "id": "max_width",
-      "label": "Intro max width",
-      "min": 1000,
-      "max": 1600,
-      "step": 20,
-      "unit": "px",
-      "default": 1360
-    },
-    {
-      "type": "range",
-      "id": "padding_top",
-      "label": "Top padding",
-      "min": 32,
-      "max": 160,
-      "step": 4,
-      "unit": "px",
-      "default": 96
-    },
-    {
-      "type": "range",
-      "id": "padding_bottom",
-      "label": "Bottom padding",
-      "min": 32,
-      "max": 160,
-      "step": 4,
-      "unit": "px",
-      "default": 96
-    }
+
+    { "type": "header", "content": "Section colors" },
+    { "type": "color", "id": "bg_color",    "label": "Section background", "default": "#FAF6EF" },
+    { "type": "color", "id": "text_color",  "label": "Heading / title color", "default": "#201812" },
+    { "type": "color", "id": "muted_color", "label": "Body / eyebrow color", "default": "#8B4A2E" },
+    { "type": "color", "id": "link_color",  "label": "Price / accent color", "default": "#8B4A2E" },
+    { "type": "color", "id": "image_bg",    "label": "Card image backdrop", "default": "#F2EAD9" },
+
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top",          "label": "Padding top (desktop)",    "min": 0, "max": 200, "step": 4, "default": 80, "unit": "px" },
+    { "type": "range", "id": "padding_bottom",       "label": "Padding bottom (desktop)", "min": 0, "max": 200, "step": 4, "default": 80, "unit": "px" },
+    { "type": "range", "id": "padding_top_mobile",   "label": "Padding top (mobile)",     "min": 0, "max": 160, "step": 4, "default": 56, "unit": "px" },
+    { "type": "range", "id": "padding_bottom_mobile","label": "Padding bottom (mobile)",  "min": 0, "max": 160, "step": 4, "default": 56, "unit": "px" }
   ],
   "blocks": [
     {
       "type": "product_item",
-      "name": "Scene",
+      "name": "Product",
       "settings": [
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Background image",
-          "info": "Full-bleed. Landscape 3:2 or 16:9 works best."
-        },
-        {
-          "type": "select",
-          "id": "text_position",
-          "label": "Text position (desktop)",
-          "info": "Mobile always centers for readability.",
-          "options": [
-            { "value": "left", "label": "Left" },
-            { "value": "center", "label": "Center" },
-            { "value": "right", "label": "Right" }
-          ],
-          "default": "center"
-        },
-        {
-          "type": "text",
-          "id": "eyebrow",
-          "label": "Eyebrow",
-          "default": "Light bread"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Title",
-          "default": "Šviesi duona"
-        },
-        {
-          "type": "richtext",
-          "id": "description",
-          "label": "Description",
-          "default": "<p>Soft crumb, nutty finish, lightly malted crust. Baked fresh daily in our wood-fired oven from a single sourdough starter we've kept alive for decades.</p>"
-        },
-        {
-          "type": "text",
-          "id": "tags",
-          "label": "Tags (comma-separated)",
-          "info": "Small pills under the description. e.g. \"Sourdough, Long ferment, Hand-formed\"",
-          "default": "Sourdough, Long ferment, Wood-fired"
-        },
-        {
-          "type": "text",
-          "id": "cta_label",
-          "label": "CTA label"
-        },
-        {
-          "type": "url",
-          "id": "cta_link",
-          "label": "CTA link"
-        }
+        { "type": "product",      "id": "product",           "label": "Product", "info": "Pulls image, title, price, and link from the chosen product." },
+        { "type": "image_picker", "id": "image_override",    "label": "Image override (optional)", "info": "Falls back to the product's featured image." },
+        { "type": "text",         "id": "title_override",    "label": "Title override (optional)" },
+        { "type": "text",         "id": "subtitle_override", "label": "Subtitle override (optional)", "info": "Replaces the price line." },
+        { "type": "url",          "id": "link_override",     "label": "Link override (optional)" },
+        { "type": "checkbox",     "id": "hide_price",        "label": "Hide price", "default": false }
       ]
     }
   ],
-  "max_blocks": 8,
   "presets": [
     {
       "name": "GD Product showcase",
       "blocks": [
-        {
-          "type": "product_item",
-          "settings": {
-            "eyebrow": "Light bread",
-            "title": "Šviesi duona",
-            "description": "<p>Soft crumb, nutty finish, lightly malted crust. Baked fresh daily in our wood-fired oven from a single sourdough starter we've kept alive for decades.</p>",
-            "tags": "Sourdough, Long ferment, Wood-fired",
-            "text_position": "left"
-          }
-        },
-        {
-          "type": "product_item",
-          "settings": {
-            "eyebrow": "Dark bread",
-            "title": "Juoda ruginė",
-            "description": "<p>Dense, deeply flavored rye loaf with a caramelized crust. Made with whole rye flour and a natural rye starter — the kind our grandparents grew up with.</p>",
-            "tags": "100% rye, Traditional, Deep crust",
-            "text_position": "center"
-          }
-        },
-        {
-          "type": "product_item",
-          "settings": {
-            "eyebrow": "Cookies",
-            "title": "Sausainiai",
-            "description": "<p>Butter-rich, hand-cut shortbread and seasonal biscuits. Made in small batches alongside the bread, often with local honey or berries from nearby farms.</p>",
-            "tags": "Small batch, Butter, Seasonal",
-            "text_position": "right"
-          }
-        }
+        { "type": "product_item" },
+        { "type": "product_item" },
+        { "type": "product_item" },
+        { "type": "product_item" }
       ]
     }
   ]

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bread loader preview</title>
+  <style>
+    :root {
+      --sa-card: #F7F6F2;
+      --sa-text: #111214;
+      --sa-text-muted: #7A8088;
+      --sa-label: #555B63;
+      --sa-border: #DCDCD6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px;
+      background: #FAFAF8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      color: var(--sa-text);
+    }
+
+    .stage {
+      position: relative;
+      border: 1px solid var(--sa-border);
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--sa-card);
+      min-height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-label {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sa-label);
+      font-weight: 600;
+    }
+
+    /* Re-create the .gd-locmap__loader exactly as in the section */
+    .gd-locmap__loader {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--sa-card);
+      color: var(--sa-text-muted);
+      pointer-events: none;
+      transition: opacity 480ms ease;
+    }
+
+    .gd-locmap__loader.is-hidden { opacity: 0; }
+
+    .gd-locmap__loader-svg {
+      width: 80px;
+      height: 60px;
+      color: var(--sa-label);
+      opacity: 0.85;
+    }
+
+    .gd-locmap__loader-loaf {
+      transform-origin: 40px 40px;
+      animation: gd-loader-pulse 1.6s ease-in-out infinite;
+    }
+
+    .gd-locmap__loader-steam path {
+      opacity: 0;
+      animation: gd-loader-steam 2.4s ease-in-out infinite;
+    }
+    .gd-locmap__loader-steam path:nth-child(1) { animation-delay: 0s; }
+    .gd-locmap__loader-steam path:nth-child(2) { animation-delay: 0.4s; }
+    .gd-locmap__loader-steam path:nth-child(3) { animation-delay: 0.8s; }
+
+    @keyframes gd-loader-pulse {
+      0%, 100% { transform: scale(0.97); opacity: 0.85; }
+      50%      { transform: scale(1);    opacity: 1; }
+    }
+
+    @keyframes gd-loader-steam {
+      0%   { opacity: 0; transform: translateY(4px); }
+      35%  { opacity: 0.7; }
+      70%  { opacity: 0.4; transform: translateY(-6px); }
+      100% { opacity: 0; transform: translateY(-12px); }
+    }
+
+    .gd-locmap__loader-text {
+      font-size: 12.5px;
+      letter-spacing: 0.04em;
+    }
+
+    /* "Big" preview at 2× scale */
+    .stage--big .gd-locmap__loader-svg {
+      width: 160px;
+      height: 120px;
+    }
+    .stage--big .gd-locmap__loader-text {
+      font-size: 14px;
+    }
+
+    .controls {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 16px 20px;
+      background: #fff;
+      border: 1px solid var(--sa-border);
+      border-radius: 14px;
+    }
+
+    button {
+      padding: 9px 16px;
+      background: #EFEDE6;
+      color: #111214;
+      border: 1px solid #DCDCD6;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:hover { background: #E6E3DA; }
+
+    code {
+      font-size: 12px;
+      background: #F3F3F0;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <strong style="font-size: 13px;">Bread loader preview</strong>
+    <button id="toggle">Toggle .is-hidden (fade out)</button>
+    <span style="color: var(--sa-text-muted); font-size: 12px;">
+      Source: <code>sections/gd-location-map.liquid</code>
+    </span>
+  </div>
+
+  <div class="stage">
+    <span class="stage-label">Default size (80×60)</span>
+    <div class="gd-locmap__loader" id="loader1">
+      <svg class="gd-locmap__loader-svg" viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="gd-locmap__loader-steam">
+          <path d="M28 8 c-2 -3 2 -5 0 -8" />
+          <path d="M40 6 c-2 -3 2 -5 0 -8" />
+          <path d="M52 8 c-2 -3 2 -5 0 -8" />
+        </g>
+        <g class="gd-locmap__loader-loaf">
+          <path d="M14 36 c0 -10 7 -16 16 -16 h20 c9 0 16 6 16 16 v6 c0 3 -2 5 -5 5 H19 c-3 0 -5 -2 -5 -5 z"/>
+          <path d="M26 28 l4 6"/>
+          <path d="M36 26 l4 7"/>
+          <path d="M46 28 l4 6"/>
+        </g>
+      </svg>
+      <span class="gd-locmap__loader-text">Warming up the oven…</span>
+    </div>
+  </div>
+
+  <div class="stage stage--big">
+    <span class="stage-label">2× scale (160×120)</span>
+    <div class="gd-locmap__loader" id="loader2">
+      <svg class="gd-locmap__loader-svg" viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="gd-locmap__loader-steam">
+          <path d="M28 8 c-2 -3 2 -5 0 -8" />
+          <path d="M40 6 c-2 -3 2 -5 0 -8" />
+          <path d="M52 8 c-2 -3 2 -5 0 -8" />
+        </g>
+        <g class="gd-locmap__loader-loaf">
+          <path d="M14 36 c0 -10 7 -16 16 -16 h20 c9 0 16 6 16 16 v6 c0 3 -2 5 -5 5 H19 c-3 0 -5 -2 -5 -5 z"/>
+          <path d="M26 28 l4 6"/>
+          <path d="M36 26 l4 7"/>
+          <path d="M46 28 l4 6"/>
+        </g>
+      </svg>
+      <span class="gd-locmap__loader-text">Warming up the oven…</span>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('toggle').addEventListener('click', function () {
+      document.getElementById('loader1').classList.toggle('is-hidden');
+      document.getElementById('loader2').classList.toggle('is-hidden');
+    });
+  </script>
+</body>
+</html>

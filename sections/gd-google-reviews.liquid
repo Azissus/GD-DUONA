@@ -1,0 +1,459 @@
+{%- liquid
+  assign block_count = 0
+  assign total_rating = 0
+  for block in section.blocks
+    if block.type == 'review'
+      assign block_count = block_count | plus: 1
+      assign total_rating = total_rating | plus: block.settings.rating
+    endif
+  endfor
+
+  # Average rating × 10, integer math (Liquid floats are flaky).
+  # 4.7 stars → avg_x10 = 47 → display "4.7"
+  assign avg_x10 = 0
+  if block_count > 0
+    assign avg_x10 = total_rating | times: 10 | divided_by: block_count
+  endif
+  assign avg_whole = avg_x10 | divided_by: 10
+  assign avg_decimal = avg_x10 | modulo: 10
+
+  assign avg_round = avg_x10 | plus: 5 | divided_by: 10
+-%}
+
+{%- style -%}
+  .gd-reviews-{{ section.id }} {
+    padding-top: {{ section.settings.padding_top | times: 0.7 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.7 | round: 0 }}px;
+    {% if section.settings.section_bg_color != blank %}
+      background: {{ section.settings.section_bg_color }};
+    {% endif %}
+  }
+
+  @media screen and (min-width: 750px) {
+    .gd-reviews-{{ section.id }} {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-inner {
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding: 0 1.6rem;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-header {
+    text-align: center;
+    margin-bottom: 3.2rem;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+    opacity: 0.7;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-heading {
+    font-size: clamp(2.8rem, 4.5vw, 4.4rem);
+    margin: 0 0 1.6rem;
+    line-height: 1.15;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.6rem;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 999px;
+    font-size: 1.4rem;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-summary-google {
+    display: inline-flex;
+    align-items: center;
+    width: 18px;
+    height: 18px;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-stars {
+    color: #fbbc05;
+    letter-spacing: 0.05em;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-stars .gd-star-empty {
+    color: rgba(0, 0, 0, 0.18);
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .gd-reviews-{{ section.id }} .gd-reviews-grid {
+      grid-template-columns: repeat({{ section.settings.columns_desktop }}, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-card {
+    background: #FFFDF6;
+    color: #201812;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-head {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #4285f4;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    line-height: 1;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-name {
+    font-weight: 600;
+    font-size: 1.5rem;
+    margin: 0;
+    color: #201812;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-date {
+    color: rgba(0, 0, 0, 0.55);
+    font-size: 1.25rem;
+    margin: 0.2rem 0 0;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-google {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-review-text {
+    color: rgba(0, 0, 0, 0.78);
+    font-size: 1.4rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-cta {
+    text-align: center;
+    margin-top: 3.2rem;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-cta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 2rem;
+    background: #FFFDF6;
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    border-radius: 0;
+    color: #201812;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.4rem;
+    transition: all 0.18s ease;
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-cta a:hover {
+    background: #F2EAD9;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .gd-reviews-{{ section.id }} .gd-reviews-cta-icon {
+    width: 18px;
+    height: 18px;
+  }
+{%- endstyle -%}
+
+{%- capture google_logo_svg -%}
+  <svg class="gd-reviews-summary-google" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+    <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+    <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+    <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+  </svg>
+{%- endcapture -%}
+
+<section class="gd-reviews-{{ section.id }} color-{{ section.settings.color_scheme }} gradient">
+  <div class="gd-reviews-inner">
+    {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.show_summary -%}
+      <div class="gd-reviews-header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="gd-reviews-eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 class="gd-reviews-heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.show_summary and block_count > 0 -%}
+          <div class="gd-reviews-summary">
+            {%- if section.settings.show_google_logo -%}
+              {{ google_logo_svg }}
+            {%- endif -%}
+            <span class="gd-stars" aria-label="{{ avg_whole }}.{{ avg_decimal }} out of 5 stars">
+              {%- for i in (1..5) -%}
+                {%- if i <= avg_round -%}★{%- else -%}<span class="gd-star-empty">★</span>{%- endif -%}
+              {%- endfor -%}
+            </span>
+            <span><strong>{{ avg_whole }}.{{ avg_decimal }}</strong> · {{ block_count }} {% if block_count == 1 %}review{% else %}reviews{% endif %}</span>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if block_count > 0 -%}
+      <div class="gd-reviews-grid">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'review' -%}
+            {%- assign initial = block.settings.name | strip | upcase | slice: 0, 1 -%}
+            <article class="gd-review-card" {{ block.shopify_attributes }}>
+              <div class="gd-review-head">
+                <span class="gd-review-avatar">
+                  {%- if block.settings.avatar != blank -%}
+                    {{ block.settings.avatar | image_url: width: 88 | image_tag: loading: 'lazy', alt: block.settings.name, widths: '44, 88' }}
+                  {%- else -%}
+                    {{ initial }}
+                  {%- endif -%}
+                </span>
+                <div class="gd-review-meta">
+                  <p class="gd-review-name">{{ block.settings.name }}</p>
+                  {%- if block.settings.date != blank -%}
+                    <p class="gd-review-date">{{ block.settings.date }}</p>
+                  {%- endif -%}
+                </div>
+                {%- if section.settings.show_google_logo -%}
+                  <span class="gd-review-google">{{ google_logo_svg }}</span>
+                {%- endif -%}
+              </div>
+
+              <div class="gd-stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+                {%- for i in (1..5) -%}
+                  {%- if i <= block.settings.rating -%}★{%- else -%}<span class="gd-star-empty">★</span>{%- endif -%}
+                {%- endfor -%}
+              </div>
+
+              <div class="gd-review-text rte">{{ block.settings.text }}</div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.cta_label != blank and section.settings.cta_url != blank -%}
+      <div class="gd-reviews-cta">
+        <a href="{{ section.settings.cta_url }}" target="_blank" rel="noopener">
+          {%- if section.settings.show_google_logo -%}
+            <span class="gd-reviews-cta-icon">{{ google_logo_svg }}</span>
+          {%- endif -%}
+          {{ section.settings.cta_label }}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Google reviews",
+  "tag": "section",
+  "class": "section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Reviews"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What our customers say"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_summary",
+      "label": "Show overall rating + count",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_google_logo",
+      "label": "Show Google logo",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "View on Google CTA"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button label",
+      "default": "View all reviews on Google"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Google business URL",
+      "info": "Paste your Google Maps / Business profile URL."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section background color",
+      "info": "Overrides the color scheme background. Leave blank to use the color scheme."
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 800,
+      "max": 1600,
+      "step": 40,
+      "default": 1200,
+      "unit": "px",
+      "label": "Max width"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 80,
+      "unit": "px",
+      "label": "Padding top"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "default": 80,
+      "unit": "px",
+      "label": "Padding bottom"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "avatar",
+          "label": "Avatar (optional)",
+          "info": "Falls back to first initial of the reviewer's name."
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Reviewer name",
+          "default": "Anna K."
+        },
+        {
+          "type": "text",
+          "id": "date",
+          "label": "Date",
+          "default": "2 weeks ago",
+          "info": "Free text — e.g. \"a month ago\", \"April 2026\"."
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5,
+          "label": "Rating"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Review text",
+          "default": "<p>Best traditional Lithuanian bread I've ever tasted — exactly the way grandma used to make it.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Google reviews",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}

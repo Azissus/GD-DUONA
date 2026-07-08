@@ -1,9 +1,28 @@
 {% assign section_id = section.id %}
+{% assign step_count = section.blocks.size %}
+
+{%- liquid
+  # Locale-aware defaults for the scroll hints. LT auto-swaps; EN/anything-else
+  # falls back to English. Merchant can override via the schema text fields.
+  assign locale = localization.language.iso_code | downcase
+  assign t_cursor_hint = 'scroll'
+  assign t_mobile_hint = 'Scroll to explore'
+  if locale contains 'lt'
+    assign t_cursor_hint = 'slinkti'
+    assign t_mobile_hint = 'Slinkite žemyn'
+  endif
+  if section.settings.cursor_hint_text != blank
+    assign t_cursor_hint = section.settings.cursor_hint_text
+  endif
+  if section.settings.mobile_hint_text != blank
+    assign t_mobile_hint = section.settings.mobile_hint_text
+  endif
+-%}
 
 <section id="GD-Process-{{ section_id }}" class="gd-process color-{{ section.settings.color_scheme }} gradient">
-  <div class="gd-process__inner page-width">
 
-    {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.text != blank %}
+  {% if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.text != blank %}
+    <div class="gd-process__intro-wrap">
       <div class="gd-process__intro gd-process__intro--{{ section.settings.intro_alignment }} gd-reveal" data-reveal>
         {% if section.settings.eyebrow != blank %}
           <span class="gd-process__eyebrow">{{ section.settings.eyebrow }}</span>
@@ -15,58 +34,75 @@
           <div class="gd-process__text rte">{{ section.settings.text }}</div>
         {% endif %}
       </div>
-    {% endif %}
+    </div>
+  {% endif %}
 
-    {% if section.blocks.size > 0 %}
-      <div class="gd-process__steps">
+  {% if step_count > 0 %}
+    <div class="gd-process__track" data-gd-process-track style="height: calc({{ step_count }} * var(--gd-scene-vh));">
+      <div class="gd-process__stage">
         {% for block in section.blocks %}
-          {% assign is_image_right = true %}
-          {% assign alt_remainder = forloop.index0 | modulo: 2 %}
-          {% if alt_remainder == 1 %}{% assign is_image_right = false %}{% endif %}
-
           <article
-            class="gd-process__step{% if is_image_right %} gd-process__step--image-right{% else %} gd-process__step--image-left{% endif %}"
+            class="gd-process__scene{% if forloop.first %} is-visible{% endif %}"
+            data-scene-index="{{ forloop.index0 }}"
             {{ block.shopify_attributes }}
-            data-gd-step
           >
-            <div class="gd-process__media" data-gd-parallax>
+            <div class="gd-process__media">
               {% if block.settings.image != blank %}
-                <div class="gd-process__media-inner">
-                  {{
-                    block.settings.image
-                    | image_url: width: 1600
-                    | image_tag:
-                      class: 'gd-process__image',
-                      loading: 'lazy',
-                      widths: '500, 750, 1000, 1300, 1600',
-                      sizes: '(min-width: 990px) 48vw, 92vw',
-                      alt: block.settings.title | escape
-                  }}
-                </div>
+                {{
+                  block.settings.image
+                  | image_url: width: 1800
+                  | image_tag:
+                    class: 'gd-process__image',
+                    loading: forloop.first | default: false,
+                    widths: '750, 1100, 1500, 1800, 2400',
+                    sizes: '(min-width: 990px) 60vw, 100vw',
+                    alt: block.settings.title | escape
+                }}
               {% else %}
-                <div class="gd-process__media-inner">
-                  <div class="gd-process__image-placeholder">
-                    {{ 'lifestyle-1' | placeholder_svg_tag: 'gd-process__placeholder-svg' }}
-                  </div>
+                <div class="gd-process__image-placeholder">
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'gd-process__placeholder-svg' }}
                 </div>
               {% endif %}
             </div>
 
-            <div class="gd-process__content">
-              <span class="gd-process__step-number" data-gd-reveal="0">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-              {% if block.settings.title != blank %}
-                <h3 class="gd-process__step-title" data-gd-reveal="1">{{ block.settings.title }}</h3>
-              {% endif %}
-              {% if block.settings.text != blank %}
-                <p class="gd-process__step-text" data-gd-reveal="2">{{ block.settings.text }}</p>
-              {% endif %}
+            <div class="gd-process__content-wrap">
+              <div class="gd-process__content">
+                <span class="gd-process__step-number">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+                {% if block.settings.title != blank %}
+                  <h3 class="gd-process__step-title">{{ block.settings.title }}</h3>
+                {% endif %}
+                {% if block.settings.text != blank %}
+                  <p class="gd-process__step-text">{{ block.settings.text }}</p>
+                {% endif %}
+              </div>
             </div>
           </article>
         {% endfor %}
-      </div>
-    {% endif %}
 
-  </div>
+        {% if section.settings.show_dots and step_count > 1 %}
+          <div class="gd-process__dots" aria-hidden="true">
+            {% for block in section.blocks %}
+              <span class="gd-process__dot{% if forloop.first %} is-active{% endif %}" data-dot-index="{{ forloop.index0 }}"></span>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {%- comment -%} Desktop cursor-follower hint — shown only on fine pointers. {%- endcomment -%}
+        <div class="gd-process__cursor-hint" data-cursor-hint aria-hidden="true">
+          <span>{{ t_cursor_hint }}</span>
+        </div>
+
+        {%- comment -%} Mobile static hint — bobbing pill at bottom-center of the first scene. {%- endcomment -%}
+        <div class="gd-process__scroll-hint" data-scroll-hint aria-hidden="true">
+          <span>{{ t_mobile_hint }}</span>
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/><path d="m6 13 6 6 6-6"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
 </section>
 
 <style>
@@ -76,23 +112,30 @@
     --gd-pad-bottom: {{ section.settings.padding_bottom }}px;
     --gd-accent: {{ section.settings.accent_color }};
     --gd-divider: {{ section.settings.divider_color }};
-    --gd-radius: 22px;
-    overflow: hidden;
+    --gd-scene-vh: {{ section.settings.scene_scroll_vh }}vh;
+    --gd-scene-bg: {{ section.settings.scene_bg_color }};
+    --gd-scene-text: {{ section.settings.scene_text_color }};
+    --gd-intro-heading: {{ section.settings.intro_heading_color }};
+    --gd-intro-body: {{ section.settings.intro_body_color }};
+    /* Section root inherits the scene background so any space above/below the
+     sticky track blends with the scenes instead of showing the color scheme
+     bg as a stripe.
+     No overflow:hidden — it breaks position:sticky on the stage. */
+    background: var(--gd-scene-bg);
   }
 
-  #GD-Process-{{ section_id }} .gd-process__inner {
+  /* ---------- Intro ---------- */
+  #GD-Process-{{ section_id }} .gd-process__intro-wrap {
     max-width: var(--gd-max);
     margin: 0 auto;
-    padding-top: var(--gd-pad-top);
-    padding-bottom: var(--gd-pad-bottom);
+    padding: var(--gd-pad-top) 32px 56px;
   }
 
   #GD-Process-{{ section_id }} .gd-process__intro {
     max-width: 840px;
-    margin: 0 auto 120px;
   }
   #GD-Process-{{ section_id }} .gd-process__intro--left   { text-align: left; margin-left: 0; }
-  #GD-Process-{{ section_id }} .gd-process__intro--center { text-align: center; }
+  #GD-Process-{{ section_id }} .gd-process__intro--center { text-align: center; margin: 0 auto; }
 
   #GD-Process-{{ section_id }} .gd-process__eyebrow {
     display: inline-flex;
@@ -116,198 +159,350 @@
     margin-right: 14px;
   }
 
+  /* Explicit colors win over Dawn's base h2 / .rte rules. */
   #GD-Process-{{ section_id }} .gd-process__heading {
     margin: 0;
-    font-size: clamp(40px, 6.5vw, 88px);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
-    font-weight: 400;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__text {
-    margin-top: 24px;
-    font-size: clamp(16px, 1.3vw, 19px);
-    line-height: 1.68;
-    opacity: 0.78;
-  }
-  #GD-Process-{{ section_id }} .gd-process__text p { margin: 0; }
-
-  /* Steps */
-  #GD-Process-{{ section_id }} .gd-process__steps {
-    display: flex;
-    flex-direction: column;
-    gap: 160px;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 88px;
-    align-items: center;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step--image-left  .gd-process__media   { order: 1; }
-  #GD-Process-{{ section_id }} .gd-process__step--image-left  .gd-process__content { order: 2; }
-  #GD-Process-{{ section_id }} .gd-process__step--image-right .gd-process__media   { order: 2; }
-  #GD-Process-{{ section_id }} .gd-process__step--image-right .gd-process__content { order: 1; }
-
-  /* Media */
-  #GD-Process-{{ section_id }} .gd-process__media {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    border-radius: var(--gd-radius);
-    background: #f6efe2;
-    box-shadow:
-      0 40px 80px -30px rgba(20, 12, 8, 0.22),
-      0 16px 40px -24px rgba(20, 12, 8, 0.18);
-    will-change: transform;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__media-inner {
-    position: absolute;
-    inset: -6% -6%;
-    will-change: transform;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__image,
-  #GD-Process-{{ section_id }} .gd-process__placeholder-svg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transform: scale(1.08);
-    opacity: 0;
-    transition:
-      transform 1800ms cubic-bezier(.2,.8,.2,1),
-      opacity 1600ms cubic-bezier(.2,.8,.2,1);
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__image-placeholder {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step.is-visible .gd-process__image,
-  #GD-Process-{{ section_id }} .gd-process__step.is-visible .gd-process__placeholder-svg {
-    transform: scale(1);
-    opacity: 1;
-  }
-
-  /* Content */
-  #GD-Process-{{ section_id }} .gd-process__content {
-    max-width: 540px;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step-number {
-    display: inline-block;
-    font-size: clamp(42px, 4.4vw, 64px);
-    line-height: 1;
-    letter-spacing: -0.03em;
-    font-weight: 400;
-    color: var(--gd-accent);
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 28px;
-    position: relative;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step-number::after {
-    content: "";
-    display: block;
-    width: 44px;
-    height: 1px;
-    background: var(--gd-accent);
-    margin-top: 16px;
-    opacity: 0.4;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 1200ms cubic-bezier(.2,.8,.2,1);
-    transition-delay: 300ms;
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step.is-visible .gd-process__step-number::after {
-    transform: scaleX(1);
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step-title {
-    margin: 0;
-    font-size: clamp(30px, 3.5vw, 52px);
+    font-size: clamp(40px, 6vw, 80px);
     line-height: 1.05;
     letter-spacing: -0.025em;
     font-weight: 400;
+    color: var(--gd-intro-heading);
   }
 
-  #GD-Process-{{ section_id }} .gd-process__step-text {
-    margin: 22px 0 0;
-    font-size: clamp(16px, 1.2vw, 18px);
-    line-height: 1.7;
-    opacity: 0.78;
-    max-width: 44ch;
+  #GD-Process-{{ section_id }} .gd-process__text,
+  #GD-Process-{{ section_id }} .gd-process__text p,
+  #GD-Process-{{ section_id }} .gd-process__text * {
+    margin-top: 24px;
+    font-size: clamp(16px, 1.25vw, 19px);
+    line-height: 1.65;
+    color: var(--gd-intro-body);
+    max-width: 640px;
+  }
+  #GD-Process-{{ section_id }} .gd-process__text p,
+  #GD-Process-{{ section_id }} .gd-process__text * {
+    margin-top: 0;
+    max-width: none;
+  }
+  #GD-Process-{{ section_id }} .gd-process__intro--center .gd-process__text {
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  /* Content reveal */
-  #GD-Process-{{ section_id }} [data-gd-reveal] {
+  /* Reveal animation for intro */
+  #GD-Process-{{ section_id }} .gd-reveal {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(28px);
     transition:
       opacity 1100ms cubic-bezier(.2,.8,.2,1),
       transform 1100ms cubic-bezier(.2,.8,.2,1);
-  }
-
-  #GD-Process-{{ section_id }} .gd-process__step.is-visible [data-gd-reveal="0"] { transition-delay: 200ms; }
-  #GD-Process-{{ section_id }} .gd-process__step.is-visible [data-gd-reveal="1"] { transition-delay: 340ms; }
-  #GD-Process-{{ section_id }} .gd-process__step.is-visible [data-gd-reveal="2"] { transition-delay: 480ms; }
-
-  #GD-Process-{{ section_id }} .gd-process__step.is-visible [data-gd-reveal] {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Intro reveal */
-  #GD-Process-{{ section_id }} .gd-reveal {
-    opacity: 0;
-    transform: translateY(24px);
-    transition:
-      opacity 1000ms cubic-bezier(.2,.8,.2,1),
-      transform 1000ms cubic-bezier(.2,.8,.2,1);
   }
   #GD-Process-{{ section_id }} .gd-reveal.is-visible {
     opacity: 1;
     transform: none;
   }
 
-  @media screen and (max-width: 990px) {
-    #GD-Process-{{ section_id }} .gd-process__steps {
-      gap: 100px;
+  /* ---------- Scene-locked stage ---------- */
+  #GD-Process-{{ section_id }} .gd-process__track {
+    position: relative;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__stage {
+    position: sticky;
+    top: 0;
+    /* dvh stretches with the visible area as the mobile URL bar hides — no
+       dark gap below the scene. Older browsers fall through vh → svh → dvh. */
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--gd-scene-bg);
+    color: var(--gd-scene-text);
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    will-change: opacity;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: 60% 40%;
+    align-items: center;
+    /* Apple-style cap — scene content (image + text row) stops growing past
+       1440px so it doesn't sprawl on 1440p / 4K monitors. The cream scene
+       background fills the rails on either side. */
+    padding-left: max(0px, calc((100% - 1440px) / 2));
+    padding-right: max(0px, calc((100% - 1440px) / 2));
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__scene.is-visible {
+    pointer-events: auto;
+  }
+
+  /* ---------- Media (large image) ---------- */
+  /* Top padding clears the transparent theme header (~88-120px tall) so the
+     image is never partly hidden behind it. */
+  #GD-Process-{{ section_id }} .gd-process__media {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 140px 32px 60px 60px;
+    overflow: hidden;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__image,
+  #GD-Process-{{ section_id }} .gd-process__placeholder-svg {
+    width: 100%;
+    height: 100%;
+    max-height: calc(100vh - 120px);
+    object-fit: cover;
+    border-radius: 22px;
+    display: block;
+    transform: scale(0.96);
+    transition: transform 1200ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__scene.is-visible .gd-process__image,
+  #GD-Process-{{ section_id }} .gd-process__scene.is-visible .gd-process__placeholder-svg {
+    transform: scale(1);
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__image-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--gd-divider);
+    border-radius: 22px;
+  }
+
+  /* ---------- Content (right-side text) ---------- */
+  #GD-Process-{{ section_id }} .gd-process__content-wrap {
+    padding: 140px 80px 60px 32px;
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__content {
+    max-width: 480px;
+    transform: translateY(28px);
+    opacity: 0;
+    transition:
+      opacity 900ms cubic-bezier(.2,.8,.2,1),
+      transform 900ms cubic-bezier(.2,.8,.2,1);
+    transition-delay: 220ms;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__scene.is-visible .gd-process__content {
+    opacity: 1;
+    transform: none;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__step-number {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gd-accent);
+    margin-bottom: 22px;
+    font-weight: 500;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__step-title {
+    margin: 0 0 22px;
+    font-size: clamp(32px, 4.2vw, 60px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__step-text {
+    margin: 0;
+    font-size: clamp(15px, 1.15vw, 18px);
+    line-height: 1.65;
+    opacity: 0.82;
+  }
+
+  /* ---------- Pagination dots ---------- */
+  /* Pinned to the bottom-center of the image area (left 60% of the stage on
+     desktop). Style mirrors the GD Hero slideshow nav: dark frosted pill,
+     white-translucent dots, active dot becomes full white and elongates. */
+  #GD-Process-{{ section_id }} .gd-process__dots {
+    position: absolute;
+    bottom: 88px;
+    /* Image-column center, accounting for the 1440px scene cap. Equals 30%
+       on viewports ≤1440px, and `(scene rail) + 30% of 1440` on wider ones. */
+    left: calc(max(0px, (100vw - 1440px) / 2) + min(100vw, 1440px) * 0.3);
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    background: rgba(38, 38, 38, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.55);
+    transition: background 220ms ease, width 280ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__dot.is-active {
+    background: #ffffff;
+    width: 28px;
+    border-radius: 999px;
+  }
+
+  /* ---------- Cursor-follower hint (desktop) ----------
+     Position: fixed so it can travel anywhere on screen with the cursor.
+     Hidden on touch / coarse-pointer devices. JS toggles .is-visible. */
+  #GD-Process-{{ section_id }} .gd-process__cursor-hint {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: none;
+    padding: 7px 14px;
+    background: rgba(38, 38, 38, 0.82);
+    color: #fff;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-9999px, -9999px, 0);
+    transition: opacity 220ms ease;
+    will-change: transform, opacity;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #GD-Process-{{ section_id }} .gd-process__cursor-hint {
+      display: inline-flex;
     }
-    #GD-Process-{{ section_id }} .gd-process__step,
-    #GD-Process-{{ section_id }} .gd-process__step--image-left,
-    #GD-Process-{{ section_id }} .gd-process__step--image-right {
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__cursor-hint.is-visible {
+    opacity: 1;
+  }
+
+  /* ---------- Static scroll hint (mobile) ----------
+     Visible only on coarse-pointer / touch devices. Sits at the bottom-center
+     of the stage and bobs gently to draw attention. JS hides it after the
+     user scrolls past the first scene. */
+  #GD-Process-{{ section_id }} .gd-process__scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: rgba(250, 246, 239, 0.94);
+    color: #201812;
+    border-radius: 999px;
+    border: 1px solid rgba(32, 24, 18, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0.96;
+    transition: opacity 400ms ease;
+    animation: gd-process-bob 1.8s ease-in-out infinite;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    #GD-Process-{{ section_id }} .gd-process__scroll-hint {
+      display: inline-flex;
+    }
+  }
+
+  #GD-Process-{{ section_id }} .gd-process__scroll-hint.is-hidden {
+    opacity: 0;
+  }
+
+  @keyframes gd-process-bob {
+    0%, 100% { transform: translate(-50%, 0); }
+    50%      { transform: translate(-50%, -6px); }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media screen and (max-width: 989px) {
+    #GD-Process-{{ section_id }} .gd-process__intro-wrap {
+      padding: calc(var(--gd-pad-top) * 0.7) 22px 36px;
+    }
+
+    #GD-Process-{{ section_id }} .gd-process__scene {
       grid-template-columns: 1fr;
-      gap: 36px;
+      grid-template-rows: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      align-items: stretch;
     }
-    #GD-Process-{{ section_id }} .gd-process__step--image-left  .gd-process__media   { order: 1; }
-    #GD-Process-{{ section_id }} .gd-process__step--image-left  .gd-process__content { order: 2; }
-    #GD-Process-{{ section_id }} .gd-process__step--image-right .gd-process__media   { order: 1; }
-    #GD-Process-{{ section_id }} .gd-process__step--image-right .gd-process__content { order: 2; }
+
     #GD-Process-{{ section_id }} .gd-process__media {
-      aspect-ratio: 4 / 3;
+      padding: 100px 20px 12px;
+    }
+
+    #GD-Process-{{ section_id }} .gd-process__image,
+    #GD-Process-{{ section_id }} .gd-process__placeholder-svg {
+      max-height: none;
+      border-radius: 16px;
+    }
+
+    #GD-Process-{{ section_id }} .gd-process__content-wrap {
+      padding: 18px 22px 36px;
+      align-items: flex-start;
+      text-align: center;
+    }
+
+    #GD-Process-{{ section_id }} .gd-process__content {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    #GD-Process-{{ section_id }} .gd-process__step-title {
+      font-size: clamp(26px, 6vw, 38px);
+    }
+
+    /* On mobile the layout stacks (image top / content bottom), so re-anchor
+       the dots to bottom-center of the image area near the row boundary. */
+    #GD-Process-{{ section_id }} .gd-process__dots {
+      left: 50%;
+      bottom: auto;
+      top: 52%;
+      transform: translate(-50%, -100%);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #GD-Process-{{ section_id }} .gd-process__image,
-    #GD-Process-{{ section_id }} .gd-process__placeholder-svg,
-    #GD-Process-{{ section_id }} [data-gd-reveal],
-    #GD-Process-{{ section_id }} .gd-reveal {
+    #GD-Process-{{ section_id }} .gd-process__scene {
       transition: none !important;
-      transform: none !important;
-      opacity: 1 !important;
     }
-    #GD-Process-{{ section_id }} .gd-process__step-number::after {
-      transform: scaleX(1) !important;
+    #GD-Process-{{ section_id }} .gd-process__content,
+    #GD-Process-{{ section_id }} .gd-process__image {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
     }
   }
 </style>
@@ -317,9 +512,9 @@
     const root = document.getElementById('GD-Process-{{ section_id }}');
     if (!root) return;
 
-    // Intro reveal
-    const intro = root.querySelector('.gd-process__intro.gd-reveal');
-    if (intro && 'IntersectionObserver' in window) {
+    /* Intro reveal */
+    const introItems = root.querySelectorAll('.gd-process__intro.gd-reveal');
+    if (introItems.length && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
@@ -327,62 +522,165 @@
             io.unobserve(e.target);
           }
         });
-      }, { threshold: 0.2 });
-      io.observe(intro);
-    } else if (intro) {
-      intro.classList.add('is-visible');
+      }, { threshold: 0.18 });
+      introItems.forEach((el) => io.observe(el));
+    } else {
+      introItems.forEach((el) => el.classList.add('is-visible'));
     }
 
-    // Step reveals
-    const steps = [...root.querySelectorAll('[data-gd-step]')];
-    if (steps.length) {
+    /* Scene progression — same scroll-locked pattern as GD Product showcase.
+       The track is N×scene-vh tall with a sticky stage, so as the user scrolls
+       through the track each scene takes its turn at full opacity. */
+    const track = root.querySelector('[data-gd-process-track]');
+    if (!track) return;
+
+    const scenes = [...track.querySelectorAll('.gd-process__scene')];
+    const dots = [...track.querySelectorAll('.gd-process__dot')];
+    const count = scenes.length;
+    if (count === 0) return;
+
+    if (count === 1) {
+      scenes[0].style.opacity = 1;
+      scenes[0].classList.add('is-visible');
+      if (dots[0]) dots[0].classList.add('is-active');
+      return;
+    }
+
+    let ticking = false;
+    let lastActiveIndex = -1;
+
+    // Each scene "dwells" at full opacity across ±DWELL of its peak,
+    // then crossfades over FADE before the next scene takes over.
+    const DWELL = 0.42;
+    const FADE = 0.42;
+
+    function computeAndApply() {
+      const rect = track.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      const raw = total > 0 ? -rect.top / total : 0;
+      const progress = Math.max(0, Math.min(1, raw));
+      const sceneProgress = progress * (count - 1);
+
+      let activeIndex = Math.round(sceneProgress);
+      if (activeIndex < 0) activeIndex = 0;
+      if (activeIndex > count - 1) activeIndex = count - 1;
+
+      scenes.forEach((scene, i) => {
+        const distance = Math.abs(sceneProgress - i);
+        let opacity;
+        if (distance <= DWELL) {
+          opacity = 1;
+        } else if (distance < DWELL + FADE) {
+          opacity = 1 - (distance - DWELL) / FADE;
+        } else {
+          opacity = 0;
+        }
+        scene.style.opacity = opacity.toFixed(3);
+      });
+
+      if (activeIndex !== lastActiveIndex) {
+        scenes.forEach((s, i) => s.classList.toggle('is-visible', i === activeIndex));
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIndex));
+        lastActiveIndex = activeIndex;
+      }
+
+      // Hide the mobile scroll hint once the user has clearly started scrolling
+      // through the scenes (past ~30% of the first scene).
+      if (scrollHint && !scrollHintHidden && sceneProgress > 0.3) {
+        scrollHint.classList.add('is-hidden');
+        scrollHintHidden = true;
+      }
+
+      ticking = false;
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        requestAnimationFrame(computeAndApply);
+        ticking = true;
+      }
+    }
+
+    /* Mobile scroll hint — auto-hides once the user starts scrolling
+       through the scenes. The safety-net timer starts only when the section
+       first enters the viewport (not on page load), so the hint is actually
+       visible when the visitor arrives at the section. */
+    const scrollHint = root.querySelector('[data-scroll-hint]');
+    let scrollHintHidden = false;
+    if (scrollHint) {
+      const startHintTimer = () => {
+        setTimeout(() => {
+          if (!scrollHintHidden) {
+            scrollHint.classList.add('is-hidden');
+            scrollHintHidden = true;
+          }
+        }, 8000);
+      };
       if ('IntersectionObserver' in window) {
-        const stepIO = new IntersectionObserver((entries, observer) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
-        steps.forEach((s) => stepIO.observe(s));
+        const hintObserver = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            startHintTimer();
+            hintObserver.disconnect();
+          }
+        }, { threshold: 0.2 });
+        hintObserver.observe(root);
       } else {
-        steps.forEach((s) => s.classList.add('is-visible'));
+        startHintTimer();
       }
     }
 
-    // Subtle parallax on images while scrolling
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduceMotion) {
-      const parallaxNodes = [...root.querySelectorAll('[data-gd-parallax]')].map((node) => ({
-        node: node,
-        inner: node.querySelector('.gd-process__media-inner')
-      })).filter((n) => n.inner);
+    /* Desktop cursor-follower — small "scroll" pill that trails the mouse
+       while it's anywhere over the track. Hidden on coarse-pointer devices. */
+    const cursorHint = root.querySelector('[data-cursor-hint]');
+    const fineCursor = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (cursorHint && fineCursor) {
+      let targetX = 0, targetY = 0;
+      let currentX = 0, currentY = 0;
+      let hintVisible = false;
+      let hintRaf = null;
+      const OFFSET_X = 22;
+      const OFFSET_Y = 22;
+      const LERP = 0.22;
 
-      if (parallaxNodes.length) {
-        let ticking = false;
-        const onScroll = () => {
-          if (ticking) return;
-          ticking = true;
-          requestAnimationFrame(() => {
-            const viewportH = window.innerHeight;
-            parallaxNodes.forEach(({ node, inner }) => {
-              const rect = node.getBoundingClientRect();
-              if (rect.bottom < -100 || rect.top > viewportH + 100) return;
-              // Map scene progress through viewport to -8% .. +8% translate
-              const mid = rect.top + rect.height / 2;
-              const delta = (mid - viewportH / 2) / viewportH; // roughly -1..1
-              const offsetPct = Math.max(-1, Math.min(1, delta)) * 6;
-              inner.style.transform = 'translate3d(0, ' + offsetPct + '%, 0)';
-            });
-            ticking = false;
-          });
-        };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll);
-        onScroll();
+      function hintTick() {
+        currentX += (targetX - currentX) * LERP;
+        currentY += (targetY - currentY) * LERP;
+        cursorHint.style.transform =
+          'translate3d(' + currentX.toFixed(1) + 'px, ' + currentY.toFixed(1) + 'px, 0)';
+        const settled = Math.abs(targetX - currentX) < 0.4 && Math.abs(targetY - currentY) < 0.4;
+        if (hintVisible && !settled) {
+          hintRaf = requestAnimationFrame(hintTick);
+        } else {
+          hintRaf = null;
+        }
       }
+
+      track.addEventListener('pointerenter', (e) => {
+        hintVisible = true;
+        targetX = e.clientX + OFFSET_X;
+        targetY = e.clientY + OFFSET_Y;
+        currentX = targetX;
+        currentY = targetY;
+        cursorHint.style.transform =
+          'translate3d(' + currentX.toFixed(1) + 'px, ' + currentY.toFixed(1) + 'px, 0)';
+        cursorHint.classList.add('is-visible');
+      });
+
+      track.addEventListener('pointerleave', () => {
+        hintVisible = false;
+        cursorHint.classList.remove('is-visible');
+      });
+
+      track.addEventListener('pointermove', (e) => {
+        targetX = e.clientX + OFFSET_X;
+        targetY = e.clientY + OFFSET_Y;
+        if (!hintRaf) hintRaf = requestAnimationFrame(hintTick);
+      });
     }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    computeAndApply();
   })();
 </script>
 
@@ -392,6 +690,10 @@
   "tag": "section",
   "class": "section",
   "settings": [
+    {
+      "type": "header",
+      "content": "Intro"
+    },
     {
       "type": "text",
       "id": "eyebrow",
@@ -421,9 +723,75 @@
       "default": "center"
     },
     {
+      "type": "color",
+      "id": "intro_heading_color",
+      "label": "Heading color",
+      "info": "The big intro line (e.g. \"How we bake.\").",
+      "default": "#1F1410"
+    },
+    {
+      "type": "color",
+      "id": "intro_body_color",
+      "label": "Body text color",
+      "info": "The paragraph below the heading.",
+      "default": "#3A2418"
+    },
+
+    {
+      "type": "header",
+      "content": "Scenes"
+    },
+    {
+      "type": "range",
+      "id": "scene_scroll_vh",
+      "label": "Scroll length per scene",
+      "info": "Higher = each scene dwells longer before advancing.",
+      "min": 60,
+      "max": 160,
+      "step": 10,
+      "default": 100,
+      "unit": "vh"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show pagination dots",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cursor_hint_text",
+      "label": "Cursor hint label",
+      "info": "Small pill that follows the mouse on desktop. Leave blank to use the auto-translated default (\"scroll\" / \"slinkti\")."
+    },
+    {
+      "type": "text",
+      "id": "mobile_hint_text",
+      "label": "Mobile scroll hint",
+      "info": "Bobbing pill shown at the bottom on touch devices. Leave blank to use the auto-translated default (\"Scroll to explore\" / \"Slinkite žemyn\")."
+    },
+    {
+      "type": "color",
+      "id": "scene_bg_color",
+      "label": "Scene background",
+      "info": "Soft surface behind the image, like Apple's product pages.",
+      "default": "#F2EAD9"
+    },
+    {
+      "type": "color",
+      "id": "scene_text_color",
+      "label": "Scene text color",
+      "default": "#1F1410"
+    },
+
+    {
+      "type": "header",
+      "content": "Theme"
+    },
+    {
       "type": "color_scheme",
       "id": "color_scheme",
-      "label": "Color scheme",
+      "label": "Color scheme (intro)",
       "default": "scheme-1"
     },
     {
@@ -435,13 +803,13 @@
     {
       "type": "color",
       "id": "divider_color",
-      "label": "Divider line",
+      "label": "Image fallback bg",
       "default": "#E7DFD0"
     },
     {
       "type": "range",
       "id": "max_width",
-      "label": "Max width",
+      "label": "Intro max width",
       "min": 1000,
       "max": 1600,
       "step": 20,
@@ -478,7 +846,7 @@
           "type": "image_picker",
           "id": "image",
           "label": "Image",
-          "info": "Portrait 4:5 looks best on desktop."
+          "info": "Landscape 3:2 or 4:3 looks best now that images are large."
         },
         {
           "type": "text",
@@ -519,13 +887,6 @@
           "settings": {
             "title": "The wood-fired oven",
             "text": "Fired with birch and oak until the stone walls hold a deep, even heat. The embers settle, the dome glows — and the bread goes in."
-          }
-        },
-        {
-          "type": "step",
-          "settings": {
-            "title": "Into the stone oven",
-            "text": "Each loaf is peeled into the oven by hand, placed directly onto hot stone. No trays, no racks — just dough meeting heat."
           }
         },
         {

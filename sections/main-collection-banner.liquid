@@ -1,76 +1,1164 @@
-{% comment %}theme-check-disable ImgLazyLoading{% endcomment %}
-{{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign sid = section.id
+  assign products = collection.products
+  assign products_total = collection.products_count | default: 0
 
-{%- style -%}
-  @media screen and (max-width: 749px) {
-    .collection-hero--with-image .collection-hero__inner {
-      padding-bottom: calc({{ settings.media_shadow_vertical_offset | at_least: 0 }}px + 2rem);
+  # Hero image — section setting > collection.image > nothing.
+  assign hero_image = section.settings.hero_image
+  if hero_image == blank
+    assign hero_image = collection.image
+  endif
+
+  # Hero copy fallbacks to collection metadata so editing one place is enough.
+  assign hero_title = collection.title
+  if section.settings.hero_title_override != blank
+    assign hero_title = section.settings.hero_title_override
+  endif
+  assign hero_description = collection.description
+  if section.settings.hero_description_override != blank
+    assign hero_description = section.settings.hero_description_override
+  endif
+
+  assign default_view = section.settings.default_view | default: 'grid'
+  assign show_filters = section.settings.show_filters
+  if section.settings.show_filters == nil
+    assign show_filters = true
+  endif
+-%}
+
+<style>
+  .gd-collection-{{ sid }} {
+    --gd-text: #1a1a1a;
+    --gd-text-muted: #7a7a7a;
+    --gd-border: #e6e4e0;
+    --gd-card-bg: #f5f4f2;
+    --gd-bg: {{ section.settings.section_bg_color | default: '#ffffff' }};
+    --gd-pad-section: 64px;
+
+    background: var(--gd-bg);
+    color: var(--gd-text);
+    font-family: var(--font-body-family, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+  }
+
+  .gd-collection-{{ sid }} *,
+  .gd-collection-{{ sid }} *::before,
+  .gd-collection-{{ sid }} *::after {
+    box-sizing: border-box;
+  }
+
+  .gd-collection-{{ sid }} button { font: inherit; cursor: pointer; }
+
+  /* Inherits the theme's heading font (set via Dawn's font picker —
+     currently Cardo). Keeps the whole site consistent. */
+  .gd-collection-{{ sid }} .gd-serif {
+    font-family: var(--font-heading-family, Cardo, Georgia, "Times New Roman", serif);
+    font-style: var(--font-heading-style, normal);
+    font-weight: var(--font-heading-weight, 400);
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__hero {
+    position: relative;
+    width: 100%;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__hero-image {
+    width: 100%;
+    height: 60vh;
+    min-height: 380px;
+    max-height: 720px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__hero-text {
+    text-align: center;
+    padding: 56px 24px 16px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__title {
+    margin: 0 0 18px;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__description {
+    margin: 0 auto;
+    max-width: 520px;
+    color: var(--gd-text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .gd-collection-{{ sid }} .gd-collection__description > * { margin: 0; color: inherit; }
+
+  .gd-collection-{{ sid }} .gd-collection__subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1480px;
+    margin: 32px auto 24px;
+    padding: 0 24px 16px;
+    border-bottom: 1px solid var(--gd-border);
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__crumbs {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gd-text-muted);
+  }
+  .gd-collection-{{ sid }} .gd-collection__crumbs a { color: inherit; text-decoration: none; }
+  .gd-collection-{{ sid }} .gd-collection__crumbs a:hover { color: var(--gd-text); }
+  .gd-collection-{{ sid }} .gd-collection__crumb-sep { margin: 0 8px; opacity: 0.55; }
+
+  .gd-collection-{{ sid }} .gd-collection__subbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__count {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gd-text-muted);
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--gd-border);
+    border-radius: 999px;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__view-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: 999px;
+    color: var(--gd-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 180ms ease, color 180ms ease;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__view-btn[aria-checked="true"] {
+    background: var(--gd-text);
+    color: var(--gd-bg);
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__view-btn svg { width: 14px; height: 14px; }
+
+  .gd-collection-{{ sid }} .gd-collection__body {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 56px;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 24px var(--gd-pad-section);
+  }
+
+  /* When filters are hidden, the grid takes the full inner width and centers
+     within a slightly tighter container so the cards feel showcased rather
+     than spread thin on big monitors. */
+  .gd-collection-{{ sid }}.is-no-filters .gd-collection__body {
+    grid-template-columns: 1fr;
+    max-width: 1320px;
+  }
+  .gd-collection-{{ sid }}.is-no-filters .gd-collection__grid {
+    margin: 0 auto;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__filters {
+    border-right: 1px solid var(--gd-border);
+    padding-right: 32px;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group {
+    border: none;
+    margin: 0 0 28px;
+    padding: 0;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group__legend {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 0 12px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gd-text);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    text-align: left;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group__chevron {
+    width: 10px;
+    height: 10px;
+    transition: transform 220ms ease;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group[data-open="false"] .gd-filter-group__chevron {
+    transform: rotate(-90deg);
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group[data-open="false"] .gd-filter-group__list,
+  .gd-collection-{{ sid }} .gd-filter-group[data-open="false"] .gd-filter-group__more {
+    display: none;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group__option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    color: var(--gd-text);
+    cursor: pointer;
+    line-height: 1.4;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group__option input {
+    accent-color: var(--gd-text);
+    flex-shrink: 0;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group__count {
+    color: var(--gd-text-muted);
+    font-size: 11.5px;
+  }
+
+  .gd-collection-{{ sid }} .gd-filter-group__hidden { display: none; }
+  .gd-collection-{{ sid }} .gd-filter-group.is-expanded .gd-filter-group__hidden { display: flex; }
+
+  .gd-collection-{{ sid }} .gd-filter-group__more {
+    margin-top: 12px;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--gd-text);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 24px;
+  }
+
+  .gd-collection-{{ sid }}.is-feed-view .gd-collection__grid {
+    grid-template-columns: 1fr;
+    gap: 64px;
+  }
+
+  @media (max-width: 1199px) {
+    .gd-collection-{{ sid }} .gd-collection__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 899px) {
+    .gd-collection-{{ sid }} .gd-collection__body {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .gd-collection-{{ sid }} .gd-collection__filters {
+      border-right: none;
+      border-bottom: 1px solid var(--gd-border);
+      padding-right: 0;
+      padding-bottom: 24px;
+    }
+    .gd-collection-{{ sid }} .gd-collection__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 16px;
     }
   }
-{%- endstyle -%}
 
-<div class="collection-hero{% if section.settings.show_collection_image and collection.image %} collection-hero--with-image{% endif %} color-{{ section.settings.color_scheme }} gradient">
-  <div class="collection-hero__inner page-width {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-    <div class="collection-hero__text-wrapper">
-      <h1 class="collection-hero__title">
-        <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
-        {{- collection.title | escape -}}
-      </h1>
+  @media (max-width: 599px) {
+    .gd-collection-{{ sid }} .gd-collection__grid { grid-template-columns: 1fr; }
+    .gd-collection-{{ sid }} .gd-collection__hero-image { height: 40vh; min-height: 280px; }
+  }
 
-      {%- if section.settings.show_collection_description -%}
-        <div class="collection-hero__description rte">{{ collection.description }}</div>
+  .gd-collection-{{ sid }} .gd-card {
+    position: relative;
+    text-decoration: none;
+    color: var(--gd-text);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gd-collection-{{ sid }} .gd-card__media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background: var(--gd-card-bg);
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .gd-collection-{{ sid }} .gd-card__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 280ms ease;
+  }
+
+  .gd-collection-{{ sid }} .gd-card__img--hover { opacity: 0; }
+  .gd-collection-{{ sid }} .gd-card:hover .gd-card__img--primary { opacity: 0; }
+  .gd-collection-{{ sid }} .gd-card:hover .gd-card__img--hover { opacity: 1; }
+
+  .gd-collection-{{ sid }} .gd-card__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    padding: 5px 10px;
+    background: var(--gd-bg);
+    border: 1px solid var(--gd-border);
+    border-radius: 999px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gd-text);
+  }
+
+  .gd-collection-{{ sid }} .gd-card__heart {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--gd-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 200ms ease, background 200ms ease;
+  }
+  .gd-collection-{{ sid }} .gd-card__heart:hover {
+    background: var(--gd-bg);
+    transform: scale(1.06);
+  }
+  .gd-collection-{{ sid }} .gd-card__heart svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .gd-collection-{{ sid }} .gd-card__heart[aria-pressed="true"] svg { fill: currentColor; }
+
+  .gd-collection-{{ sid }} .gd-card__add {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    height: 44px;
+    background: var(--gd-text);
+    color: var(--gd-bg);
+    border: none;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transform: translateY(100%);
+    transition: transform 260ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .gd-collection-{{ sid }} .gd-card:hover .gd-card__add,
+  .gd-collection-{{ sid }} .gd-card:focus-within .gd-card__add {
+    transform: translateY(0);
+  }
+
+  .gd-collection-{{ sid }} .gd-card__info {
+    padding: 16px 8px 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gd-collection-{{ sid }} .gd-card__name {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .gd-collection-{{ sid }} .gd-card__desc {
+    margin: 0;
+    font-size: 12px;
+    color: var(--gd-text-muted);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .gd-collection-{{ sid }} .gd-card__price {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--gd-text);
+    letter-spacing: 0.04em;
+  }
+
+  .gd-collection-{{ sid }} .gd-editorial {
+    position: relative;
+    grid-column: span 2;
+    grid-row: span 1;
+    background: var(--gd-card-bg);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--gd-text);
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 899px) {
+    .gd-collection-{{ sid }} .gd-editorial { grid-column: span 2; }
+  }
+  @media (max-width: 599px) {
+    .gd-collection-{{ sid }} .gd-editorial { grid-column: span 1; }
+  }
+
+  .gd-collection-{{ sid }} .gd-editorial__media {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+  }
+
+  .gd-collection-{{ sid }} .gd-editorial__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms ease;
+  }
+
+  .gd-collection-{{ sid }} .gd-editorial:hover .gd-editorial__img { transform: scale(1.03); }
+
+  .gd-collection-{{ sid }} .gd-editorial__body {
+    padding: 22px 18px 24px;
+    text-align: center;
+  }
+
+  .gd-collection-{{ sid }} .gd-editorial__title {
+    margin: 0 0 10px;
+    font-size: clamp(18px, 1.8vw, 24px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .gd-collection-{{ sid }} .gd-editorial__text {
+    margin: 0 auto 14px;
+    max-width: 480px;
+    font-size: 12.5px;
+    color: var(--gd-text-muted);
+    line-height: 1.6;
+  }
+  .gd-collection-{{ sid }} .gd-editorial__text > * { margin: 0; color: inherit; }
+
+  .gd-collection-{{ sid }} .gd-editorial__cta {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gd-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gd-text);
+    padding-bottom: 2px;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--gd-text-muted);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__pagination {
+    margin: 56px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .gd-collection-{{ sid }} .gd-collection__pagination a,
+  .gd-collection-{{ sid }} .gd-collection__pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 6px;
+    border-radius: 999px;
+    color: var(--gd-text-muted);
+    text-decoration: none;
+  }
+  .gd-collection-{{ sid }} .gd-collection__pagination a:hover { color: var(--gd-text); }
+  .gd-collection-{{ sid }} .gd-collection__pagination .gd-page-current {
+    background: var(--gd-text);
+    color: var(--gd-bg);
+  }
+
+  .gd-collection-{{ sid }} .gd-collection__brandmark {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 40;
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    border: 1px solid var(--gd-border);
+    background: var(--gd-bg);
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    transition: transform 220ms ease;
+  }
+  .gd-collection-{{ sid }} .gd-collection__brandmark:hover { transform: scale(1.05); }
+  .gd-collection-{{ sid }} .gd-collection__brandmark img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gd-collection-{{ sid }} *,
+    .gd-collection-{{ sid }} *::before,
+    .gd-collection-{{ sid }} *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<section
+  class="gd-collection gd-collection-{{ sid }}{% if default_view == 'feed' %} is-feed-view{% endif %}{% unless show_filters %} is-no-filters{% endunless %}"
+  id="GDCollection-{{ sid }}"
+  data-default-view="{{ default_view }}"
+>
+
+  <div class="gd-collection__hero">
+    {%- if hero_image != blank -%}
+      {{ hero_image | image_url: width: 2400 | image_tag:
+        class: 'gd-collection__hero-image',
+        loading: 'eager',
+        widths: '750, 1100, 1500, 1800, 2400',
+        sizes: '100vw',
+        alt: hero_title | default: 'Collection hero' | escape
+      }}
+    {%- endif -%}
+
+    <div class="gd-collection__hero-text">
+      <h1 class="gd-collection__title gd-serif">{{ hero_title | escape }}</h1>
+      {%- if hero_description != blank -%}
+        <div class="gd-collection__description">{{ hero_description }}</div>
       {%- endif -%}
     </div>
-
-    {%- if section.settings.show_collection_image and collection.image -%}
-      <div class="collection-hero__image-container media gradient">
-        <img
-          srcset="
-            {%- if collection.image.width >= 165 -%}{{ collection.image | image_url: width: 165 }} 165w,{%- endif -%}
-            {%- if collection.image.width >= 360 -%}{{ collection.image | image_url: width: 360 }} 360w,{%- endif -%}
-            {%- if collection.image.width >= 535 -%}{{ collection.image | image_url: width: 535 }} 535w,{%- endif -%}
-            {%- if collection.image.width >= 750 -%}{{ collection.image | image_url: width: 750 }} 750w,{%- endif -%}
-            {%- if collection.image.width >= 1070 -%}{{ collection.image | image_url: width: 1070 }} 1070w,{%- endif -%}
-            {%- if collection.image.width >= 1500 -%}{{ collection.image | image_url: width: 1500 }} 1500w,{%- endif -%}
-            {{ collection.image | image_url }} {{ collection.image.width }}w
-          "
-          src="{{ collection.image | image_url: width: 750 }}"
-          sizes="(min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px, (min-width: 750px) calc(50vw - 130px), calc(50vw - 55px)"
-          alt="{{ collection.image.alt | escape }}"
-          width="{{ collection.image.width }}"
-          height="{{ collection.image.height }}"
-        >
-      </div>
-    {%- endif -%}
   </div>
-</div>
+
+  <div class="gd-collection__subbar">
+    <nav class="gd-collection__crumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">{{ section.settings.crumb_home_label | default: 'Home' | escape }}</a>
+      <span class="gd-collection__crumb-sep">/</span>
+      <a href="{{ routes.collections_url }}">{{ section.settings.crumb_shop_label | default: 'Shop' | escape }}</a>
+      <span class="gd-collection__crumb-sep">/</span>
+      <span aria-current="page">{{ collection.title | escape }}</span>
+    </nav>
+
+    <div class="gd-collection__subbar-right">
+      <span class="gd-collection__count">
+        {{ products_total }} {{ section.settings.count_label | default: 'Products' | escape }}
+      </span>
+
+      <div class="gd-collection__view-toggle" role="radiogroup" aria-label="View layout">
+        <button type="button" class="gd-collection__view-btn" data-view-btn="grid" role="radio"
+          aria-checked="{% if default_view == 'grid' %}true{% else %}false{% endif %}" aria-label="Grid view">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/>
+            <circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="18" r="2.4"/>
+          </svg>
+        </button>
+        <button type="button" class="gd-collection__view-btn" data-view-btn="feed" role="radio"
+          aria-checked="{% if default_view == 'feed' %}true{% else %}false{% endif %}" aria-label="Feed view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="gd-collection__body">
+
+    {%- if show_filters -%}
+    <aside class="gd-collection__filters" aria-label="Product filters">
+      <form method="get" id="GDCollectionFilters-{{ sid }}">
+
+        {%- if collection.filters.size > 0 -%}
+          {%- for filter in collection.filters -%}
+            {%- assign more_threshold = section.settings.filter_more_after | default: 5 -%}
+            <fieldset class="gd-filter-group" data-open="true">
+              <button type="button" class="gd-filter-group__legend" data-filter-toggle aria-expanded="true">
+                <span>{{ filter.label | escape }}</span>
+                <svg class="gd-filter-group__chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                  <polyline points="2 4 5 7 8 4"/>
+                </svg>
+              </button>
+              <ul class="gd-filter-group__list" data-filter-list>
+                {%- case filter.type -%}
+                  {%- when 'list' -%}
+                    {%- for value in filter.values -%}
+                      <li class="{% if forloop.index > more_threshold %}gd-filter-group__hidden{% endif %}">
+                        <label class="gd-filter-group__option">
+                          <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}"
+                            {% if value.active %}checked{% endif %}
+                            {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                            data-filter-input>
+                          <span>{{ value.label | escape }}</span>
+                          {%- if value.count -%}
+                            <span class="gd-filter-group__count">({{ value.count }})</span>
+                          {%- endif -%}
+                        </label>
+                      </li>
+                    {%- endfor -%}
+                  {%- when 'price_range' -%}
+                    <li><label class="gd-filter-group__option">
+                      <input type="number" name="{{ filter.min_value.param_name }}" placeholder="Min" min="0"
+                        max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                        value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                        data-filter-input style="width: 90px; padding: 6px 8px; border: 1px solid var(--gd-border); font: inherit;">
+                    </label></li>
+                    <li><label class="gd-filter-group__option">
+                      <input type="number" name="{{ filter.max_value.param_name }}" placeholder="Max" min="0"
+                        max="{{ filter.range_max | money_without_currency | replace: ',', '' }}"
+                        value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                        data-filter-input style="width: 90px; padding: 6px 8px; border: 1px solid var(--gd-border); font: inherit;">
+                    </label></li>
+                {%- endcase -%}
+              </ul>
+              {%- if filter.type == 'list' and filter.values.size > more_threshold -%}
+                <button type="button" class="gd-filter-group__more" data-filter-more>+ More</button>
+              {%- endif -%}
+            </fieldset>
+          {%- endfor -%}
+        {%- else -%}
+          <p style="font-size: 12px; color: var(--gd-text-muted); letter-spacing: 0.04em;">
+            {{ section.settings.no_filters_text | default: 'No filters available for this collection.' | escape }}
+          </p>
+        {%- endif -%}
+
+        {%- if collection.sort_by != blank -%}
+          <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
+        {%- endif -%}
+      </form>
+    </aside>
+    {%- endif -%}
+
+    <div class="gd-collection__grid" data-grid>
+      {%- if products.size > 0 -%}
+        {%- for product in products -%}
+          {%- assign primary_img = product.featured_image -%}
+          {%- assign hover_img = blank -%}
+          {%- if product.images.size > 1 -%}
+            {%- assign hover_img = product.images[1] -%}
+          {%- endif -%}
+
+          <a class="gd-card" href="{{ product.url | within: collection }}" data-product-card data-product-id="{{ product.id }}">
+            <div class="gd-card__media">
+              {%- if product.tags contains 'new' or product.metafields.custom.is_new == true -%}
+                <span class="gd-card__badge">{{ section.settings.new_badge_label | default: 'New' | escape }}</span>
+              {%- endif -%}
+
+              <button type="button" class="gd-card__heart" data-wishlist-btn data-wishlist-id="{{ product.id }}"
+                aria-label="Add to wishlist" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+              </button>
+
+              {%- if primary_img != blank -%}
+                {{ primary_img | image_url: width: 800 | image_tag:
+                  class: 'gd-card__img gd-card__img--primary',
+                  loading: 'lazy',
+                  widths: '300, 450, 600, 800',
+                  sizes: '(min-width: 1200px) 22vw, (min-width: 900px) 30vw, (min-width: 600px) 45vw, 90vw',
+                  alt: product.featured_image.alt | default: product.title | escape
+                }}
+              {%- endif -%}
+
+              {%- if hover_img != blank -%}
+                {{ hover_img | image_url: width: 800 | image_tag:
+                  class: 'gd-card__img gd-card__img--hover',
+                  loading: 'lazy',
+                  widths: '300, 450, 600, 800',
+                  sizes: '(min-width: 1200px) 22vw, (min-width: 900px) 30vw, (min-width: 600px) 45vw, 90vw',
+                  alt: ''
+                }}
+              {%- endif -%}
+
+              {%- if section.settings.show_add_to_bag and product.available -%}
+                <button type="button" class="gd-card__add" data-add-to-bag
+                  data-variant-id="{{ product.selected_or_first_available_variant.id }}">
+                  {{ section.settings.add_to_bag_label | default: 'Add to bag' | escape }}
+                </button>
+              {%- endif -%}
+            </div>
+
+            <div class="gd-card__info">
+              <h3 class="gd-card__name gd-serif">{{ product.title | escape }}</h3>
+              {%- if product.description != blank -%}
+                <p class="gd-card__desc">{{ product.description | strip_html | truncate: 90 }}</p>
+              {%- endif -%}
+              <p class="gd-card__price">{{ product.price | money_with_currency }}</p>
+            </div>
+          </a>
+
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'editorial' -%}
+              {%- assign pos = block.settings.position | plus: 0 -%}
+              {%- if pos > 0 and pos == forloop.index -%}
+                <a class="gd-editorial" href="{{ block.settings.cta_link | default: '#' }}"
+                  style="grid-column: span {{ block.settings.span_cols | default: 2 }}; grid-row: span {{ block.settings.span_rows | default: 1 }};"
+                  {{ block.shopify_attributes }}>
+                  {%- if block.settings.image != blank -%}
+                    <div class="gd-editorial__media">
+                      {{ block.settings.image | image_url: width: 1200 | image_tag:
+                        class: 'gd-editorial__img',
+                        loading: 'lazy',
+                        widths: '600, 900, 1200',
+                        sizes: '(min-width: 1200px) 44vw, 90vw',
+                        alt: block.settings.title | default: 'Editorial' | escape
+                      }}
+                    </div>
+                  {%- endif -%}
+                  <div class="gd-editorial__body">
+                    {%- if block.settings.title != blank -%}
+                      <h3 class="gd-editorial__title gd-serif">{{ block.settings.title | escape }}</h3>
+                    {%- endif -%}
+                    {%- if block.settings.body != blank -%}
+                      <div class="gd-editorial__text">{{ block.settings.body }}</div>
+                    {%- endif -%}
+                    {%- if block.settings.cta_label != blank -%}
+                      <span class="gd-editorial__cta">{{ block.settings.cta_label | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </a>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'editorial' -%}
+            {%- assign pos = block.settings.position | plus: 0 -%}
+            {%- if pos == 0 or pos > products.size -%}
+              <a class="gd-editorial" href="{{ block.settings.cta_link | default: '#' }}"
+                style="grid-column: span {{ block.settings.span_cols | default: 2 }}; grid-row: span {{ block.settings.span_rows | default: 1 }};"
+                {{ block.shopify_attributes }}>
+                {%- if block.settings.image != blank -%}
+                  <div class="gd-editorial__media">
+                    {{ block.settings.image | image_url: width: 1200 | image_tag:
+                      class: 'gd-editorial__img',
+                      loading: 'lazy',
+                      widths: '600, 900, 1200',
+                      sizes: '(min-width: 1200px) 44vw, 90vw',
+                      alt: block.settings.title | default: 'Editorial' | escape
+                    }}
+                  </div>
+                {%- endif -%}
+                <div class="gd-editorial__body">
+                  {%- if block.settings.title != blank -%}
+                    <h3 class="gd-editorial__title gd-serif">{{ block.settings.title | escape }}</h3>
+                  {%- endif -%}
+                  {%- if block.settings.body != blank -%}
+                    <div class="gd-editorial__text">{{ block.settings.body }}</div>
+                  {%- endif -%}
+                  {%- if block.settings.cta_label != blank -%}
+                    <span class="gd-editorial__cta">{{ block.settings.cta_label | escape }}</span>
+                  {%- endif -%}
+                </div>
+              </a>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+
+      {%- else -%}
+        <p class="gd-collection__empty">
+          {{ section.settings.empty_state_text | default: 'No products in this collection yet.' | escape }}
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if paginate.pages > 1 -%}
+    <nav class="gd-collection__pagination" aria-label="Pagination" style="max-width: 1480px; margin: 0 auto; padding: 0 24px;">
+      {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" rel="prev">‹</a>{%- endif -%}
+      {%- for part in paginate.parts -%}
+        {%- if part.is_link -%}
+          <a href="{{ part.url }}">{{ part.title }}</a>
+        {%- else -%}
+          {%- if part.title == paginate.current_page -%}
+            <span class="gd-page-current">{{ part.title }}</span>
+          {%- else -%}
+            <span>{{ part.title }}</span>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if paginate.next -%}<a href="{{ paginate.next.url }}" rel="next">›</a>{%- endif -%}
+    </nav>
+  {%- endif -%}
+
+  {%- if section.settings.brand_mark_image != blank -%}
+    <a class="gd-collection__brandmark" href="{{ section.settings.brand_mark_link | default: routes.root_url }}"
+      aria-label="{{ section.settings.brand_mark_alt | default: 'Brand' | escape }}">
+      {{ section.settings.brand_mark_image | image_url: width: 200 | image_tag:
+        loading: 'lazy',
+        alt: section.settings.brand_mark_alt | default: 'Brand' | escape
+      }}
+    </a>
+  {%- endif -%}
+</section>
+
+<script>
+  (function () {
+    var sectionId = {{ section.id | json }};
+    var root = document.getElementById('GDCollection-' + sectionId);
+    if (!root) return;
+    if (root.dataset.gdCollectionInit === '1') return;
+    root.dataset.gdCollectionInit = '1';
+
+    var defaultView = root.dataset.defaultView || 'grid';
+    var storedView = null;
+    try { storedView = localStorage.getItem('gd-collection-view'); } catch (e) {}
+    if (storedView) applyView(storedView);
+
+    function applyView(view) {
+      root.classList.toggle('is-feed-view', view === 'feed');
+      root.querySelectorAll('[data-view-btn]').forEach(function (btn) {
+        var match = btn.dataset.viewBtn === view;
+        btn.setAttribute('aria-checked', match ? 'true' : 'false');
+      });
+      try { localStorage.setItem('gd-collection-view', view); } catch (e) {}
+    }
+    root.querySelectorAll('[data-view-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () { applyView(btn.dataset.viewBtn); });
+    });
+
+    root.querySelectorAll('[data-filter-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var group = btn.closest('.gd-filter-group');
+        if (!group) return;
+        var open = group.dataset.open !== 'false';
+        var next = open ? 'false' : 'true';
+        group.dataset.open = next;
+        btn.setAttribute('aria-expanded', next);
+      });
+    });
+
+    root.querySelectorAll('[data-filter-more]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var group = btn.closest('.gd-filter-group');
+        if (!group) return;
+        group.classList.add('is-expanded');
+        btn.style.display = 'none';
+      });
+    });
+
+    var form = root.querySelector('#GDCollectionFilters-' + sectionId);
+    if (form) {
+      var debounceT = null;
+      form.addEventListener('change', function (e) {
+        if (!e.target.matches('[data-filter-input]')) return;
+        clearTimeout(debounceT);
+        debounceT = setTimeout(function () { form.submit(); }, 200);
+      });
+    }
+
+    function loadWishlist() {
+      try { return JSON.parse(localStorage.getItem('gd-wishlist') || '[]'); }
+      catch (e) { return []; }
+    }
+    function saveWishlist(list) {
+      try { localStorage.setItem('gd-wishlist', JSON.stringify(list)); } catch (e) {}
+    }
+    var wishlist = loadWishlist();
+    root.querySelectorAll('[data-wishlist-btn]').forEach(function (btn) {
+      var id = btn.dataset.wishlistId;
+      if (wishlist.indexOf(id) !== -1) btn.setAttribute('aria-pressed', 'true');
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var i = wishlist.indexOf(id);
+        if (i === -1) {
+          wishlist.push(id);
+          btn.setAttribute('aria-pressed', 'true');
+        } else {
+          wishlist.splice(i, 1);
+          btn.setAttribute('aria-pressed', 'false');
+        }
+        saveWishlist(wishlist);
+      });
+    });
+
+    root.querySelectorAll('[data-add-to-bag]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var variantId = btn.dataset.variantId;
+        if (!variantId) return;
+        var original = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '…';
+        fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] })
+        })
+          .then(function (res) { return res.ok ? res.json() : Promise.reject(); })
+          .then(function () {
+            btn.textContent = '✓';
+            document.dispatchEvent(new CustomEvent('cart:refresh'));
+            setTimeout(function () { btn.textContent = original; btn.disabled = false; }, 1400);
+          })
+          .catch(function () {
+            btn.textContent = '!';
+            setTimeout(function () { btn.textContent = original; btn.disabled = false; }, 1400);
+          });
+      });
+    });
+  })();
+</script>
 
 {% schema %}
 {
-  "name": "t:sections.main-collection-banner.name",
+  "name": "Collection banner",
+  "tag": "section",
   "class": "section",
   "settings": [
     {
-      "type": "paragraph",
-      "content": "t:sections.main-collection-banner.settings.paragraph.content"
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section background color",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Hero image override",
+      "info": "Overrides the collection's image. Leave blank to use the collection image set in admin."
+    },
+    {
+      "type": "text",
+      "id": "hero_title_override",
+      "label": "Title override",
+      "info": "Overrides the collection title in the hero. Leave blank to use the collection name."
+    },
+    {
+      "type": "richtext",
+      "id": "hero_description_override",
+      "label": "Description override",
+      "info": "Overrides the collection description. Leave blank to use the description set in admin."
+    },
+
+    {
+      "type": "header",
+      "content": "Sub-bar"
+    },
+    {
+      "type": "text",
+      "id": "crumb_home_label",
+      "label": "Home crumb label",
+      "default": "Home"
+    },
+    {
+      "type": "text",
+      "id": "crumb_shop_label",
+      "label": "Shop crumb label",
+      "default": "Shop"
+    },
+    {
+      "type": "text",
+      "id": "count_label",
+      "label": "Count label",
+      "default": "Models"
+    },
+    {
+      "type": "select",
+      "id": "default_view",
+      "label": "Default view",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "feed", "label": "Feed" }
+      ],
+      "default": "grid"
+    },
+
+    {
+      "type": "header",
+      "content": "Filters"
     },
     {
       "type": "checkbox",
-      "id": "show_collection_description",
-      "default": true,
-      "label": "t:sections.main-collection-banner.settings.show_collection_description.label"
+      "id": "show_filters",
+      "label": "Show filter sidebar",
+      "info": "Turn off to hide the Availability / Price / etc. rail and let the products take the full width — better for showcase-style collections.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "filter_more_after",
+      "label": "Show \"More\" after N options",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "text",
+      "id": "no_filters_text",
+      "label": "No filters available text",
+      "default": "No filters available for this collection."
+    },
+
+    {
+      "type": "header",
+      "content": "Product cards"
     },
     {
       "type": "checkbox",
-      "id": "show_collection_image",
-      "default": false,
-      "label": "t:sections.main-collection-banner.settings.show_collection_image.label"
+      "id": "show_add_to_bag",
+      "label": "Show Add-to-bag on hover",
+      "default": true
     },
     {
-      "type": "color_scheme",
-      "id": "color_scheme",
-      "label": "t:sections.all.colors.label",
-      "default": "scheme-1"
+      "type": "text",
+      "id": "add_to_bag_label",
+      "label": "Add-to-bag label",
+      "default": "Add to bag"
+    },
+    {
+      "type": "text",
+      "id": "new_badge_label",
+      "label": "\"New\" badge label",
+      "info": "Shown when product has a 'new' tag or `custom.is_new` metafield true.",
+      "default": "New"
+    },
+    {
+      "type": "text",
+      "id": "empty_state_text",
+      "label": "Empty state text",
+      "default": "No products in this collection yet."
+    },
+
+    {
+      "type": "header",
+      "content": "Floating brand mark"
+    },
+    {
+      "type": "image_picker",
+      "id": "brand_mark_image",
+      "label": "Brand mark image",
+      "info": "Small circular logo pinned bottom-right. Leave blank to hide."
+    },
+    {
+      "type": "text",
+      "id": "brand_mark_alt",
+      "label": "Brand mark alt text",
+      "default": "Brand"
+    },
+    {
+      "type": "url",
+      "id": "brand_mark_link",
+      "label": "Brand mark link"
+    }
+  ],
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "editorial",
+      "name": "Editorial tile",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Editorial" },
+        { "type": "richtext", "id": "body", "label": "Body" },
+        { "type": "text", "id": "cta_label", "label": "CTA label", "default": "Discover" },
+        { "type": "url", "id": "cta_link", "label": "CTA link" },
+        { "type": "header", "content": "Placement" },
+        {
+          "type": "range",
+          "id": "position",
+          "label": "Insert after product #",
+          "info": "0 = render at end of grid.",
+          "min": 0, "max": 30, "step": 1, "default": 4
+        },
+        {
+          "type": "range",
+          "id": "span_cols",
+          "label": "Column span",
+          "min": 1, "max": 4, "step": 1, "default": 2
+        },
+        {
+          "type": "range",
+          "id": "span_rows",
+          "label": "Row span",
+          "min": 1, "max": 3, "step": 1, "default": 1
+        }
+      ]
     }
   ]
 }

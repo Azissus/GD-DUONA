@@ -1,0 +1,1375 @@
+{%- liquid
+  assign sid = section.id
+  assign api_key = section.settings.google_maps_api_key
+  assign map_id = section.settings.google_maps_map_id
+  assign has_creds = false
+  if api_key != blank and map_id != blank
+    assign has_creds = true
+  endif
+
+  # Collect valid locations (must have lat + lng) for the JS payload.
+  assign valid_locations = 0
+  for block in section.blocks
+    if block.type == 'location'
+      assign lat = block.settings.latitude
+      assign lng = block.settings.longitude
+      if lat != blank and lng != blank
+        assign valid_locations = valid_locations | plus: 1
+      endif
+    endif
+  endfor
+-%}
+
+<style>
+  .gd-locmap-{{ sid }} {
+    --sa-bg: {{ section.settings.section_bg_color | default: 'transparent' }};
+    --sa-surface-top: #FBF7EE;
+    --sa-surface-bottom: #F2EAD9;
+    --sa-card: #F8F2E4;
+    --sa-white: #FFFDF6;
+    --sa-text: #201812;
+    --sa-text-muted: #8A7A68;
+    --sa-label: #6B5A48;
+    --sa-border: #E0D5BE;
+    --sa-border-soft: #EBE2CE;
+    --sa-btn-bg: #F2EAD9;
+    --sa-btn-text: #201812;
+    --sa-btn-border: #E0D5BE;
+    --gd-map-h-d: {{ section.settings.map_height_desktop }}px;
+    --gd-map-h-m: {{ section.settings.map_height_mobile }}px;
+
+    background: var(--sa-bg);
+    color: var(--sa-text);
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  }
+
+  .gd-locmap-{{ sid }} * {
+    box-sizing: border-box;
+  }
+
+  /* Inner surface card — subtle vertical gradient inside, soft border around. */
+  .gd-locmap-{{ sid }} .gd-locmap__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px;
+    background: linear-gradient(180deg, var(--sa-surface-top) 0%, var(--sa-surface-bottom) 100%);
+    border: 1px solid var(--sa-border-soft);
+    border-radius: 24px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 8px 28px rgba(17, 18, 20, 0.04);
+  }
+
+  /* ---------- Header ---------- */
+  .gd-locmap-{{ sid }} .gd-locmap__header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 720px;
+    margin: 0 0 24px;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__eyebrow {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sa-label);
+    font-weight: 600;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__heading {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--sa-text);
+    font-weight: 500;
+  }
+  .gd-locmap-{{ sid }} .gd-locmap__heading > * {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--sa-text-muted);
+  }
+  .gd-locmap-{{ sid }} .gd-locmap__text > * {
+    margin: 0;
+    color: inherit;
+  }
+
+  /* ---------- Mobile view tabs (hidden on desktop) ---------- */
+  .gd-locmap-{{ sid }} .gd-locmap__view-tabs {
+    display: none;
+  }
+
+  /* ---------- Grid ---------- */
+  .gd-locmap-{{ sid }} .gd-locmap__grid {
+    display: grid;
+    grid-template-columns: 65fr 35fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  /* ---------- Map ---------- */
+  .gd-locmap-{{ sid }} .gd-locmap__map-wrap {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--sa-border);
+    background: var(--sa-card);
+    min-height: var(--gd-map-h-d);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__map {
+    width: 100%;
+    height: 100%;
+    min-height: var(--gd-map-h-d);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 100%;
+    min-height: var(--gd-map-h-d);
+    padding: 32px;
+    text-align: center;
+    color: var(--sa-text-muted);
+    background: var(--sa-card);
+  }
+
+  /* ---------- Map loader (bread + steam) ----------
+     Sits over the map container while Google Maps boots; JS adds .is-hidden
+     on first 'tilesloaded' which fades it out. */
+  .gd-locmap-{{ sid }} .gd-locmap__loader {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--sa-card);
+    color: var(--sa-text-muted);
+    pointer-events: none;
+    transition: opacity 480ms ease;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__loader.is-hidden {
+    opacity: 0;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__loader.is-removed {
+    display: none;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__loader-svg {
+    width: 160px;
+    height: 120px;
+    color: var(--sa-label);
+    opacity: 0.85;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__loader-loaf {
+    transform-origin: 40px 40px;
+    animation: gd-loader-pulse 1.6s ease-in-out infinite;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__loader-steam path {
+    opacity: 0;
+    animation: gd-loader-steam 2.4s ease-in-out infinite;
+  }
+  .gd-locmap-{{ sid }} .gd-locmap__loader-steam path:nth-child(1) { animation-delay: 0s; }
+  .gd-locmap-{{ sid }} .gd-locmap__loader-steam path:nth-child(2) { animation-delay: 0.4s; }
+  .gd-locmap-{{ sid }} .gd-locmap__loader-steam path:nth-child(3) { animation-delay: 0.8s; }
+
+  @keyframes gd-loader-pulse {
+    0%, 100% { transform: scale(0.97); opacity: 0.85; }
+    50%      { transform: scale(1);    opacity: 1; }
+  }
+
+  @keyframes gd-loader-steam {
+    0%   { opacity: 0; transform: translateY(4px); }
+    35%  { opacity: 0.7; }
+    70%  { opacity: 0.4; transform: translateY(-6px); }
+    100% { opacity: 0; transform: translateY(-12px); }
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__loader-text {
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gd-locmap-{{ sid }} .gd-locmap__loader-loaf,
+    .gd-locmap-{{ sid }} .gd-locmap__loader-steam path {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__placeholder-icon {
+    width: 38px;
+    height: 38px;
+    color: var(--sa-label);
+    opacity: 0.6;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__placeholder-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--sa-text);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__placeholder-text {
+    margin: 0;
+    max-width: 360px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ---------- Search / filter ---------- */
+  .gd-locmap-{{ sid }} .gd-locmap__search {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__search input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    background: var(--sa-white);
+    border: 1px solid var(--sa-border);
+    border-radius: 12px;
+    color: var(--sa-text);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.3;
+    outline: none;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__search input:focus {
+    border-color: #B3A48E;
+    box-shadow: 0 0 0 3px rgba(17, 18, 20, 0.05);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__search-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--sa-label);
+    pointer-events: none;
+  }
+
+  /* ---------- Panel ---------- */
+  .gd-locmap-{{ sid }} .gd-locmap__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: var(--gd-map-h-d);
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sa-border) transparent;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__panel::-webkit-scrollbar { width: 8px; }
+  .gd-locmap-{{ sid }} .gd-locmap__panel::-webkit-scrollbar-track { background: transparent; }
+  .gd-locmap-{{ sid }} .gd-locmap__panel::-webkit-scrollbar-thumb {
+    background: var(--sa-border);
+    border-radius: 999px;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card {
+    background: var(--sa-card);
+    border: 1px solid var(--sa-border-soft);
+    border-radius: 16px;
+    padding: 18px;
+    transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms cubic-bezier(.2,.8,.2,1);
+    cursor: pointer;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card:hover {
+    border-color: var(--sa-border);
+    transform: translateY(-1px);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card.is-active {
+    background: var(--sa-white);
+    border-color: var(--sa-border);
+    box-shadow: 0 4px 18px rgba(17, 18, 20, 0.08);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--sa-text);
+    letter-spacing: -0.005em;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--sa-white);
+    border: 1px solid var(--sa-border-soft);
+    border-radius: 999px;
+    color: var(--sa-text-muted);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__badge--featured {
+    color: var(--sa-text);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--sa-text-muted);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-line {
+    display: block;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--sa-label);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-meta a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+  }
+  .gd-locmap-{{ sid }} .gd-locmap__card-meta a:hover {
+    color: var(--sa-text);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-hours {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--sa-border-soft);
+    font-size: 12.5px;
+    color: var(--sa-text-muted);
+    white-space: pre-line;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-note {
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-style: italic;
+    color: var(--sa-label);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  /* Suksai pill button */
+  .gd-locmap-{{ sid }} .gd-locmap__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    background: var(--sa-btn-bg);
+    color: var(--sa-btn-text);
+    border: 1px solid var(--sa-btn-border);
+    border-radius: 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 180ms ease, transform 180ms cubic-bezier(.2,.8,.2,1);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__btn:hover {
+    background: #E7DCC4;
+    transform: translateY(-1px);
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__btn--ghost {
+    background: transparent;
+  }
+
+  .gd-locmap-{{ sid }} .gd-locmap__btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media screen and (max-width: 749px) {
+    .gd-locmap-{{ sid }} .gd-locmap__inner {
+      padding: 20px 16px;
+      border-radius: 18px;
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__header {
+      margin-bottom: 18px;
+    }
+
+    /* List / Map view tabs — visible on mobile, sit above the content */
+    .gd-locmap-{{ sid }} .gd-locmap__view-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 0 0 16px;
+      border-bottom: 1px solid var(--sa-border-soft);
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__view-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--sa-text-muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 180ms ease, border-color 180ms ease;
+      margin-bottom: -1px;
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__view-tab.is-active {
+      color: var(--sa-text);
+      border-bottom-color: var(--sa-text);
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__view-tab svg {
+      flex-shrink: 0;
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    /* Active-view toggling — hide the inactive panel on mobile. */
+    .gd-locmap-{{ sid }}[data-active-view="list"] .gd-locmap__map-wrap {
+      display: none;
+    }
+    .gd-locmap-{{ sid }}[data-active-view="map"] .gd-locmap__panel {
+      display: none;
+    }
+
+    /* List view: vertical stack instead of horizontal scroll */
+    .gd-locmap-{{ sid }} .gd-locmap__panel {
+      max-height: none;
+      overflow-y: visible;
+      padding-right: 0;
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__cards {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__card {
+      flex: 0 1 auto;
+      max-width: none;
+      padding: 14px;
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__card-name { font-size: 15px; }
+
+    /* Map view: show full-width map */
+    .gd-locmap-{{ sid }} .gd-locmap__map-wrap {
+      min-height: var(--gd-map-h-m);
+    }
+    .gd-locmap-{{ sid }} .gd-locmap__map,
+    .gd-locmap-{{ sid }} .gd-locmap__placeholder {
+      min-height: var(--gd-map-h-m);
+    }
+
+    .gd-locmap-{{ sid }} .gd-locmap__search {
+      margin-bottom: 0;
+    }
+  }
+
+  /* Info window content */
+  .gd-locmap-iw {
+    max-width: 240px;
+    font-family: inherit;
+    color: #201812;
+  }
+  .gd-locmap-iw__name {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .gd-locmap-iw__addr {
+    margin: 0;
+    font-size: 12.5px;
+    color: #6B5A48;
+    line-height: 1.5;
+  }
+  .gd-locmap-iw__link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #201812;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+  }
+</style>
+
+<section
+  class="gd-locmap gd-locmap-{{ sid }}"
+  id="GDLocMap-{{ sid }}"
+  data-section-id="{{ sid }}"
+  data-active-view="list"
+  aria-label="{{ section.settings.heading | default: 'Locations' | strip_html | escape }}"
+>
+  <div class="gd-locmap__inner">
+
+    {%- if section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.text != blank -%}
+      <header class="gd-locmap__header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="gd-locmap__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <div class="gd-locmap__heading">{{ section.settings.heading }}</div>
+        {%- endif -%}
+        {%- if section.settings.text != blank -%}
+          <div class="gd-locmap__text">{{ section.settings.text }}</div>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    {%- comment -%} ---------- Mobile-only view tabs (List / Map) ---------- {%- endcomment -%}
+    <div class="gd-locmap__view-tabs" role="tablist" aria-label="Switch between list and map views">
+      <button
+        type="button"
+        class="gd-locmap__view-tab is-active"
+        data-view-tab="list"
+        role="tab"
+        aria-selected="true"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+          <circle cx="3.5" cy="6" r="1.2" fill="currentColor"/>
+          <circle cx="3.5" cy="12" r="1.2" fill="currentColor"/>
+          <circle cx="3.5" cy="18" r="1.2" fill="currentColor"/>
+        </svg>
+        <span>{{ section.settings.list_view_label | default: 'List view' | escape }}</span>
+      </button>
+      <button
+        type="button"
+        class="gd-locmap__view-tab"
+        data-view-tab="map"
+        role="tab"
+        aria-selected="false"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+          <line x1="8" y1="2" x2="8" y2="18"/>
+          <line x1="16" y1="6" x2="16" y2="22"/>
+        </svg>
+        <span>{{ section.settings.map_view_label | default: 'Map view' | escape }}</span>
+      </button>
+    </div>
+
+    <div class="gd-locmap__grid">
+
+      {%- comment -%} ---------- Map (or placeholder) ---------- {%- endcomment -%}
+      <div class="gd-locmap__map-wrap">
+        {%- if has_creds -%}
+          <div
+            class="gd-locmap__map"
+            id="GDLocMap-{{ sid }}-map"
+            role="region"
+            aria-label="Interactive locations map"
+            data-map
+          ></div>
+          <div class="gd-locmap__loader" data-loader role="status" aria-live="polite">
+            <svg class="gd-locmap__loader-svg" viewBox="0 0 80 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <g class="gd-locmap__loader-steam">
+                <path d="M28 8 c-2 -3 2 -5 0 -8" />
+                <path d="M40 6 c-2 -3 2 -5 0 -8" />
+                <path d="M52 8 c-2 -3 2 -5 0 -8" />
+              </g>
+              <g class="gd-locmap__loader-loaf">
+                <path d="M14 36 c0 -10 7 -16 16 -16 h20 c9 0 16 6 16 16 v6 c0 3 -2 5 -5 5 H19 c-3 0 -5 -2 -5 -5 z"/>
+                <path d="M26 28 l4 6"/>
+                <path d="M36 26 l4 7"/>
+                <path d="M46 28 l4 6"/>
+              </g>
+            </svg>
+            <span class="gd-locmap__loader-text">{{ section.settings.loader_text | default: 'Warming up the oven…' | escape }}</span>
+          </div>
+        {%- else -%}
+          <div class="gd-locmap__placeholder" role="status">
+            <svg class="gd-locmap__placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <p class="gd-locmap__placeholder-title">Map not configured</p>
+            <p class="gd-locmap__placeholder-text">Add your Google Maps API key and Map ID in the section settings to enable the interactive map.</p>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ---------- Locations panel ---------- {%- endcomment -%}
+      <aside class="gd-locmap__panel" data-panel>
+        {%- if section.settings.show_search and section.blocks.size > 3 -%}
+          <div class="gd-locmap__search">
+            <svg class="gd-locmap__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input
+              type="search"
+              data-search
+              placeholder="{{ section.settings.search_placeholder | default: 'Search locations…' | escape }}"
+              aria-label="Search locations"
+              autocomplete="off"
+            >
+          </div>
+        {%- endif -%}
+
+        <ul class="gd-locmap__cards" role="list">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'location' -%}
+              {%- assign lat = block.settings.latitude | strip -%}
+              {%- assign lng = block.settings.longitude | strip -%}
+              {%- assign has_coords = false -%}
+              {%- if lat != blank and lng != blank -%}
+                {%- assign has_coords = true -%}
+              {%- endif -%}
+
+              {%- assign maps_url = block.settings.google_maps_url -%}
+              {%- if maps_url == blank and has_coords -%}
+                {%- assign maps_url = 'https://www.google.com/maps/search/?api=1&query=' | append: lat | append: ',' | append: lng -%}
+              {%- endif -%}
+
+              <li
+                class="gd-locmap__card{% if forloop.first %} is-active{% endif %}"
+                data-card
+                data-index="{{ forloop.index0 }}"
+                data-lat="{{ lat | escape }}"
+                data-lng="{{ lng | escape }}"
+                data-has-coords="{{ has_coords }}"
+                data-name="{{ block.settings.name | default: 'Location' | escape }}"
+                data-address="{{ block.settings.address_line_1 | append: ', ' | append: block.settings.city_state_country | escape }}"
+                role="button"
+                tabindex="0"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                <div class="gd-locmap__card-head">
+                  <h3 class="gd-locmap__card-name">{{ block.settings.name | default: 'Location' | escape }}</h3>
+                  {%- if block.settings.badge != blank -%}
+                    <span class="gd-locmap__badge{% if block.settings.featured %} gd-locmap__badge--featured{% endif %}">
+                      {{ block.settings.badge | escape }}
+                    </span>
+                  {%- elsif block.settings.featured -%}
+                    <span class="gd-locmap__badge gd-locmap__badge--featured">Featured</span>
+                  {%- endif -%}
+                </div>
+
+                <div class="gd-locmap__card-body">
+                  {%- if block.settings.address_line_1 != blank -%}
+                    <span class="gd-locmap__card-line">{{ block.settings.address_line_1 | escape }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.address_line_2 != blank -%}
+                    <span class="gd-locmap__card-line">{{ block.settings.address_line_2 | escape }}</span>
+                  {%- endif -%}
+                  {%- if block.settings.city_state_country != blank -%}
+                    <span class="gd-locmap__card-line">{{ block.settings.city_state_country | escape }}</span>
+                  {%- endif -%}
+
+                  {%- if block.settings.phone != blank or block.settings.email != blank -%}
+                    <div class="gd-locmap__card-meta">
+                      {%- if block.settings.phone != blank -%}
+                        <a href="tel:{{ block.settings.phone | replace: ' ', '' | escape }}">{{ block.settings.phone | escape }}</a>
+                      {%- endif -%}
+                      {%- if block.settings.email != blank -%}
+                        <a href="mailto:{{ block.settings.email | escape }}">{{ block.settings.email | escape }}</a>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+
+                  {%- if block.settings.hours != blank -%}
+                    <div class="gd-locmap__card-hours">{{ block.settings.hours | escape | newline_to_br }}</div>
+                  {%- endif -%}
+
+                  {%- if block.settings.note != blank -%}
+                    <p class="gd-locmap__card-note">{{ block.settings.note | escape }}</p>
+                  {%- endif -%}
+                </div>
+
+                <div class="gd-locmap__card-actions">
+                  {%- if maps_url != blank -%}
+                    <a
+                      class="gd-locmap__btn"
+                      href="{{ maps_url }}"
+                      target="_blank"
+                      rel="noopener"
+                      aria-label="{{ block.settings.button_label | default: 'Open in Google Maps' | escape }} — {{ block.settings.name | default: 'Location' | escape }}"
+                    >
+                      {{ block.settings.button_label | default: 'Open in Google Maps' | escape }}
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+                      </svg>
+                    </a>
+                  {%- endif -%}
+                  {%- if has_creds and has_coords -%}
+                    <button
+                      type="button"
+                      class="gd-locmap__btn gd-locmap__btn--ghost"
+                      data-view-on-map
+                      data-target-index="{{ forloop.index0 }}"
+                      aria-label="View {{ block.settings.name | default: 'this location' | escape }} on map"
+                    >View on map</button>
+                  {%- endif -%}
+                </div>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var sectionId = {{ section.id | json }};
+    var sectionEl = document.getElementById('GDLocMap-' + sectionId);
+    if (!sectionEl) return;
+    if (sectionEl.dataset.gdMapInit === '1') return;
+    sectionEl.dataset.gdMapInit = '1';
+
+    var apiKey = {{ api_key | default: '' | json }};
+    var mapId = {{ map_id | default: '' | json }};
+    var defaultZoom = {{ section.settings.default_zoom | default: 12 | json }};
+    var activeZoom  = {{ section.settings.active_zoom  | default: 15 | json }};
+
+    var cards = Array.prototype.slice.call(sectionEl.querySelectorAll('[data-card]'));
+    var panel = sectionEl.querySelector('[data-panel]');
+    var searchInput = sectionEl.querySelector('[data-search]');
+
+    /* Card click + keyboard activation */
+    function setActiveCard(idx, opts) {
+      opts = opts || {};
+      cards.forEach(function (c) {
+        var match = parseInt(c.dataset.index, 10) === idx;
+        c.classList.toggle('is-active', match);
+        c.setAttribute('aria-pressed', match ? 'true' : 'false');
+        if (match && opts.scrollPanel && panel) {
+          // Scroll the active card into view inside the desktop panel.
+          var pr = panel.getBoundingClientRect();
+          var cr = c.getBoundingClientRect();
+          if (cr.top < pr.top || cr.bottom > pr.bottom) {
+            c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+    }
+
+    cards.forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        // Don't intercept clicks on links / buttons inside the card.
+        if (e.target.closest('a, button')) return;
+        var idx = parseInt(card.dataset.index, 10);
+        focusLocation(idx, { source: 'card' });
+      });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          var idx = parseInt(card.dataset.index, 10);
+          focusLocation(idx, { source: 'card' });
+        }
+      });
+    });
+
+    /* "View on map" buttons inside cards */
+    sectionEl.querySelectorAll('[data-view-on-map]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var idx = parseInt(btn.dataset.targetIndex, 10);
+        focusLocation(idx, { source: 'card', scrollToMap: true });
+      });
+    });
+
+    /* Search filter (optional) */
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        cards.forEach(function (c) {
+          var hay = (c.textContent || '').toLowerCase();
+          c.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+        });
+      });
+    }
+
+    /* Mobile List/Map view tabs */
+    var viewTabs = sectionEl.querySelectorAll('[data-view-tab]');
+    viewTabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var view = tab.dataset.viewTab;
+        sectionEl.dataset.activeView = view;
+        viewTabs.forEach(function (t) {
+          var active = t.dataset.viewTab === view;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        // Maps measures container size on init — when we un-hide it after a
+        // tab switch we need to nudge it to redraw at the new size.
+        if (view === 'map' && map && window.google && window.google.maps) {
+          setTimeout(function () {
+            window.google.maps.event.trigger(map, 'resize');
+            // Re-center on the bounds of all markers.
+            if (locations && locations.length > 1) {
+              var b = new window.google.maps.LatLngBounds();
+              locations.forEach(function (l) { b.extend({ lat: l.lat, lng: l.lng }); });
+              map.fitBounds(b, 48);
+            } else if (locations && locations.length === 1) {
+              map.setCenter({ lat: locations[0].lat, lng: locations[0].lng });
+            }
+          }, 60);
+        }
+      });
+    });
+
+    /* ---------- Map setup (only if creds present) ---------- */
+    if (!apiKey || !mapId) {
+      // Cards still work for click/highlight, no map.
+      return;
+    }
+
+    var locations = cards
+      .filter(function (c) { return c.dataset.hasCoords === 'true'; })
+      .map(function (c) {
+        return {
+          index: parseInt(c.dataset.index, 10),
+          lat: parseFloat(c.dataset.lat),
+          lng: parseFloat(c.dataset.lng),
+          name: c.dataset.name || '',
+          address: c.dataset.address || '',
+          card: c
+        };
+      })
+      .filter(function (l) { return !isNaN(l.lat) && !isNaN(l.lng); });
+
+    if (!locations.length) return;
+
+    var map = null;
+    var infoWindow = null;
+    var markers = [];
+
+    function focusLocation(idx, opts) {
+      opts = opts || {};
+      setActiveCard(idx, { scrollPanel: opts.source === 'marker' });
+
+      var loc = null;
+      for (var i = 0; i < locations.length; i++) {
+        if (locations[i].index === idx) { loc = locations[i]; break; }
+      }
+      if (!loc || !map) return;
+
+      map.panTo({ lat: loc.lat, lng: loc.lng });
+      if (typeof activeZoom === 'number') map.setZoom(activeZoom);
+
+      if (infoWindow) {
+        var iwContent = document.createElement('div');
+        iwContent.className = 'gd-locmap-iw';
+        var nameEl = document.createElement('p');
+        nameEl.className = 'gd-locmap-iw__name';
+        nameEl.textContent = loc.name;
+        iwContent.appendChild(nameEl);
+        if (loc.address && loc.address.replace(/[, ]/g, '')) {
+          var addrEl = document.createElement('p');
+          addrEl.className = 'gd-locmap-iw__addr';
+          addrEl.textContent = loc.address;
+          iwContent.appendChild(addrEl);
+        }
+        infoWindow.setContent(iwContent);
+
+        var marker = markers[locations.indexOf(loc)];
+        if (marker) infoWindow.open({ anchor: marker, map: map });
+      }
+
+      // On mobile, scroll the page so the map is visible.
+      if (opts.scrollToMap || (opts.source === 'card' && window.matchMedia('(max-width: 749px)').matches)) {
+        var mapEl = document.getElementById('GDLocMap-' + sectionId + '-map');
+        if (mapEl) {
+          setTimeout(function () {
+            mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 80);
+        }
+      }
+    }
+
+    // Expose for marker click handlers (defined later in initMap)
+    sectionEl._gdFocusLocation = focusLocation;
+
+    function initMap() {
+      var mapEl = document.getElementById('GDLocMap-' + sectionId + '-map');
+      if (!mapEl) return;
+
+      map = new google.maps.Map(mapEl, {
+        mapId: mapId,
+        zoom: defaultZoom,
+        center: { lat: locations[0].lat, lng: locations[0].lng },
+        // 'greedy' lets the user pinch / scroll-zoom directly without holding
+        // Ctrl. Trade-off: desktop scroll over the map zooms instead of
+        // scrolling the page — fine since the map is constrained to its panel.
+        gestureHandling: 'greedy',
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: true,
+        zoomControl: true
+      });
+
+      infoWindow = new google.maps.InfoWindow({
+        pixelOffset: new google.maps.Size(0, -8)
+      });
+
+      var AdvancedMarker = google.maps.marker && google.maps.marker.AdvancedMarkerElement;
+      if (!AdvancedMarker) {
+        // marker library not loaded — bail gracefully
+        return;
+      }
+
+      locations.forEach(function (loc) {
+        var marker = new AdvancedMarker({
+          map: map,
+          position: { lat: loc.lat, lng: loc.lng },
+          title: loc.name
+        });
+        marker.addListener('click', function () {
+          focusLocation(loc.index, { source: 'marker' });
+        });
+        markers.push(marker);
+      });
+
+      // Center on all valid markers, or single marker with default zoom.
+      if (locations.length > 1) {
+        var bounds = new google.maps.LatLngBounds();
+        locations.forEach(function (l) {
+          bounds.extend({ lat: l.lat, lng: l.lng });
+        });
+        map.fitBounds(bounds, 64);
+      } else {
+        map.setCenter({ lat: locations[0].lat, lng: locations[0].lng });
+        map.setZoom(defaultZoom);
+      }
+
+      // Hide the bread loader once the first batch of tiles has rendered.
+      var loaderEl = sectionEl.querySelector('[data-loader]');
+      if (loaderEl) {
+        google.maps.event.addListenerOnce(map, 'tilesloaded', function () {
+          loaderEl.classList.add('is-hidden');
+          setTimeout(function () { loaderEl.classList.add('is-removed'); }, 600);
+        });
+        // Safety net — if tilesloaded never fires (offline / API failure),
+        // hide the loader after 8s so the area doesn't stay covered forever.
+        setTimeout(function () {
+          if (!loaderEl.classList.contains('is-hidden')) {
+            loaderEl.classList.add('is-hidden');
+            setTimeout(function () { loaderEl.classList.add('is-removed'); }, 600);
+          }
+        }, 8000);
+      }
+    }
+
+    /* ---------- Global Google Maps loader ----------
+       Loaded once across the page; subsequent sections reuse it. */
+    function loadGoogleMaps(key, cb) {
+      if (window.google && window.google.maps && window.google.maps.marker) {
+        cb();
+        return;
+      }
+      window.__gdGmapsQueue = window.__gdGmapsQueue || [];
+      window.__gdGmapsQueue.push(cb);
+      if (window.__gdGmapsQueue.length > 1) return; // already loading
+
+      window.__gdGmapsReady = function () {
+        var q = window.__gdGmapsQueue || [];
+        window.__gdGmapsQueue = [];
+        q.forEach(function (fn) { try { fn(); } catch (err) { /* noop */ } });
+      };
+
+      var s = document.createElement('script');
+      s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key)
+            + '&libraries=marker&v=weekly&loading=async&callback=__gdGmapsReady';
+      s.async = true;
+      s.defer = true;
+      s.onerror = function () { window.__gdGmapsQueue = []; };
+      document.head.appendChild(s);
+    }
+
+    loadGoogleMaps(apiKey, initMap);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "GD Location Map",
+  "tag": "section",
+  "class": "section gd-location-map-section",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Find us"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "<h2>Where to taste our bread.</h2>"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Body text",
+      "default": "<p>Visit us at the bakery, or find our bread at one of these local markets and partner shops.</p>"
+    },
+
+    {
+      "type": "header",
+      "content": "Map credentials"
+    },
+    {
+      "type": "text",
+      "id": "google_maps_api_key",
+      "label": "Google Maps API key",
+      "info": "Required. Restrict by HTTP referrer in Google Cloud Console."
+    },
+    {
+      "type": "text",
+      "id": "google_maps_map_id",
+      "label": "Google Maps Map ID",
+      "info": "Required for AdvancedMarkerElement. Create one in Google Cloud Console → Maps → Map Management."
+    },
+
+    {
+      "type": "header",
+      "content": "Map behavior"
+    },
+    {
+      "type": "range",
+      "id": "default_zoom",
+      "label": "Default zoom",
+      "info": "Used when only one location is present, or as a starting view.",
+      "min": 4,
+      "max": 18,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "active_zoom",
+      "label": "Active zoom",
+      "info": "Zoom level when a location card is clicked.",
+      "min": 8,
+      "max": 19,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search field",
+      "info": "Filter the location list. Only renders when there are 4+ locations.",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "search_placeholder",
+      "label": "Search placeholder",
+      "default": "Search locations…"
+    },
+    {
+      "type": "text",
+      "id": "list_view_label",
+      "label": "Mobile \"List view\" tab label",
+      "default": "List view"
+    },
+    {
+      "type": "text",
+      "id": "map_view_label",
+      "label": "Mobile \"Map view\" tab label",
+      "default": "Map view"
+    },
+    {
+      "type": "text",
+      "id": "loader_text",
+      "label": "Map loader text",
+      "info": "Shown beside the bread icon while the map is loading.",
+      "default": "Warming up the oven…"
+    },
+
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "section_bg_color",
+      "label": "Section background color",
+      "info": "The area outside the inner surface card. Leave blank for transparent (inherits the page background)."
+    },
+    {
+      "type": "range",
+      "id": "map_height_desktop",
+      "label": "Map height (desktop)",
+      "min": 360,
+      "max": 760,
+      "step": 20,
+      "default": 540,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "map_height_mobile",
+      "label": "Map height (mobile)",
+      "min": 280,
+      "max": 600,
+      "step": 20,
+      "default": 420,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 64,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 64,
+      "unit": "px"
+    }
+  ],
+  "max_blocks": 30,
+  "blocks": [
+    {
+      "type": "location",
+      "name": "Location",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Location name",
+          "default": "Gudelių bakery"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Badge / region label",
+          "info": "Small pill shown beside the name (e.g. \"Flagship\", \"Vilnius\")."
+        },
+        {
+          "type": "checkbox",
+          "id": "featured",
+          "label": "Featured location",
+          "default": false
+        },
+
+        {
+          "type": "header",
+          "content": "Address"
+        },
+        {
+          "type": "text",
+          "id": "address_line_1",
+          "label": "Address line 1",
+          "default": "Gudeliai village"
+        },
+        {
+          "type": "text",
+          "id": "address_line_2",
+          "label": "Address line 2"
+        },
+        {
+          "type": "text",
+          "id": "city_state_country",
+          "label": "City / state / country",
+          "default": "Lithuania"
+        },
+
+        {
+          "type": "header",
+          "content": "Contact"
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Phone"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "Email"
+        },
+        {
+          "type": "textarea",
+          "id": "hours",
+          "label": "Opening hours",
+          "info": "Use line breaks for separate days.",
+          "default": "Tue–Sun, 8:00–16:00\nClosed Mondays"
+        },
+
+        {
+          "type": "header",
+          "content": "Coordinates"
+        },
+        {
+          "type": "text",
+          "id": "latitude",
+          "label": "Latitude",
+          "info": "Decimal, e.g. 54.6872"
+        },
+        {
+          "type": "text",
+          "id": "longitude",
+          "label": "Longitude",
+          "info": "Decimal, e.g. 25.2797"
+        },
+
+        {
+          "type": "header",
+          "content": "Actions"
+        },
+        {
+          "type": "url",
+          "id": "google_maps_url",
+          "label": "Google Maps URL",
+          "info": "Optional. If empty, a maps.google.com search URL is generated from latitude/longitude."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Open in Google Maps"
+        },
+        {
+          "type": "textarea",
+          "id": "note",
+          "label": "Short note",
+          "info": "Optional italic line below the address (e.g. \"Pickup also available\")."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "GD Location Map",
+      "blocks": [
+        {
+          "type": "location",
+          "settings": {
+            "name": "Gudelių bakery",
+            "badge": "Flagship",
+            "featured": true,
+            "address_line_1": "Gudeliai village",
+            "city_state_country": "Marijampolė district, Lithuania",
+            "phone": "+370 600 00000",
+            "email": "hello@gudeliuduona.lt",
+            "hours": "Tue–Sun, 8:00–16:00\nClosed Mondays",
+            "latitude": "54.5560",
+            "longitude": "23.5540"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "name": "Halės turgus",
+            "badge": "Vilnius market",
+            "address_line_1": "Pylimo g. 58",
+            "city_state_country": "Vilnius, Lithuania",
+            "hours": "Sat, 8:00–14:00",
+            "latitude": "54.6745",
+            "longitude": "25.2807"
+          }
+        },
+        {
+          "type": "location",
+          "settings": {
+            "name": "Kauno turgus",
+            "badge": "Kaunas market",
+            "address_line_1": "Pramonės pr. 6",
+            "city_state_country": "Kaunas, Lithuania",
+            "hours": "Sat, 8:00–13:00",
+            "latitude": "54.9027",
+            "longitude": "23.9096"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

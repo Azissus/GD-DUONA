@@ -1,7 +1,36 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
+    "gd_feature_page_DbDc4L": {
+      "type": "gd-feature-page",
+      "name": "Feature page",
+      "settings": {
+        "hero_image": "shopify://shop_images/263220f4-0ffa-4ae1-95db-75d85f064b9e.png",
+        "hero_focus": "center center",
+        "hero_height_desktop": 70,
+        "hero_height_mobile": 50,
+        "heading": "National Heritage",
+        "body": "<p><strong>The National Heritage Product Certification (Tautinio paveldo produktas)</strong></p><p>This is an official Lithuanian state recognition administered by the Ministry of Agriculture and the Agricultural Agency. The system has been in place since January 2008, established by the <em>Law on National Heritage Products</em> passed by the Seimas in 2007. The full registry and information is at <a href=\"https://www.tautinispaveldas.lt\">www.tautinispaveldas.lt</a>.</p><p><strong>Three core criteria</strong></p><p>To qualify, a product must meet three requirements: <em>historicity</em> (produced in Lithuania for at least 100 years, or produced 100 years ago), <em>origin</em> (made in Lithuania), and <em>production method</em> (made from traditional materials using old technologies — or modern equivalents — while preserving unique qualities and composition).</p><p><strong>Two categories</strong></p><p>Certified products are classified as Category A or B. <strong>Category A</strong> covers authentic products, at least 50% handmade, produced using old technologies. <strong>Category B</strong> covers products close to authentic but made with modern technologies that preserve traditional characteristics. Bread baked in a wood-fired oven with natural sourdough and shaped by hand typically qualifies for Category A.</p><p><strong>How certification works</strong></p><p>The applicant submits a request to the Agricultural Agency with a detailed product description, photos or video documenting each stage of production, and supporting materials such as exhibition records or awards. An expert commission reviews the submission within 30 working days and issues a recommendation to the Minister of Agriculture, who formally approves the certification.</p><p><strong>What the certification provides</strong></p><p>Beyond the prestige of the status itself, certified craftspeople receive state support — for certification costs (Category A), for participation in fairs and exhibitions in Lithuania and abroad, and for organizing educational activities. Certified products are officially represented at the Kaziukas Fair in Vilnius and Kaunas, AgroBalt, the St. Bartholomew Fair, and at international events in Germany, Belgium, Poland, Ireland, and elsewhere.</p><p><strong>Traditional Craft Master status</strong></p><p>Once certified, a craftsperson can apply for the higher <em>Traditional Craft Master</em> (tradicinių amatų meistras) title, granted to those who can pass on the craft and have practiced it for at least 3 years (with a formal qualification) or 10 years (without).</p>",
+        "bg_color": "#f5f1ea",
+        "heading_color": "#1a1a1a",
+        "text_color": "#5a5a5a",
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 96,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 64
+      }
+    },
     "main": {
       "type": "main-page",
+      "disabled": true,
       "settings": {
         "padding_top": 28,
         "padding_bottom": 28
@@ -9,6 +38,7 @@
     }
   },
   "order": [
+    "gd_feature_page_DbDc4L",
     "main"
   ]
 }

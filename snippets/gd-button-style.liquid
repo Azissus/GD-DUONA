@@ -1,0 +1,122 @@
+<style>
+  /* ==========================================================================
+     Site-wide luxury CTA button. Modeled on the Heritage Split-screen button.
+
+     Targets:
+       - Dawn's primary `.button` (incl. .button--primary, .button--secondary)
+       - Custom GD CTAs (gd-scenes__cta, gd-scenes__bottom-cta, gd-locmap__btn)
+       - Heritage split-screen button (already matches but kept here as the
+         single source of truth for future tweaks)
+       - Shopify dynamic checkout button + cart checkout
+
+     Skipped (utility, intentionally NOT restyled):
+       - .slider-button (carousel arrows)
+       - .quantity__button (qty +/-)
+       - .gd-collection__view-btn (grid/feed toggle)
+       - .button--tertiary (cart row actions, intentionally minimal)
+       - .gd-lang-toggle__btn, .button-close, .deferred-media__poster-button
+       - .skip-to-content-link (a11y skip link, must stay visually-hidden)
+     ========================================================================== */
+
+  .gd-luxury-btn,
+  .button:not(.button--tertiary):not(.skip-to-content-link):not(.button--small),
+  .heritage-split__button,
+  .gd-scenes__cta,
+  .gd-scenes__bottom-cta,
+  .gd-locmap__btn,
+  .gd-locmap__btn--ghost,
+  .shopify-payment-button__button,
+  .cart__checkout-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 22px;
+    min-height: 0;
+    font-family: var(--font-body-family, "Helvetica Neue", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1;
+    text-transform: none;
+    text-decoration: none;
+    background-color: #faf6ef;
+    color: #201812;
+    border: 1px solid transparent;
+    border-radius: 0;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color 300ms cubic-bezier(0.4, 0, 0.2, 1),
+                color 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Dawn wraps button text in a ::before/::after that draws underlines on
+     hover. Kill those so our background-fill hover reads cleanly. */
+  .button:not(.button--tertiary):not(.skip-to-content-link):not(.button--small)::before,
+  .button:not(.button--tertiary):not(.skip-to-content-link):not(.button--small)::after {
+    content: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Hover / focus: invert to near-black bg + white text. */
+  .gd-luxury-btn:hover,
+  .button:not(.button--tertiary):not(.skip-to-content-link):not(.button--small):hover,
+  .heritage-split__button:hover,
+  .gd-scenes__cta:hover,
+  .gd-scenes__bottom-cta:hover,
+  .gd-locmap__btn:hover,
+  .gd-locmap__btn--ghost:hover,
+  .shopify-payment-button__button:hover,
+  .cart__checkout-button:hover,
+  .gd-luxury-btn:focus-visible,
+  .button:not(.button--tertiary):not(.skip-to-content-link):not(.button--small):focus-visible,
+  .heritage-split__button:focus-visible,
+  .gd-scenes__cta:focus-visible,
+  .gd-scenes__bottom-cta:focus-visible,
+  .gd-locmap__btn:focus-visible,
+  .gd-locmap__btn--ghost:focus-visible,
+  .shopify-payment-button__button:focus-visible,
+  .cart__checkout-button:focus-visible {
+    background-color: #201812;
+    color: #faf6ef;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Keyboard focus ring for accessibility. */
+  .gd-luxury-btn:focus-visible,
+  .button:not(.button--tertiary):not(.skip-to-content-link):not(.button--small):focus-visible,
+  .heritage-split__button:focus-visible,
+  .gd-scenes__cta:focus-visible,
+  .gd-scenes__bottom-cta:focus-visible,
+  .gd-locmap__btn:focus-visible,
+  .gd-locmap__btn--ghost:focus-visible,
+  .shopify-payment-button__button:focus-visible,
+  .cart__checkout-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Pressed feedback. */
+  .gd-luxury-btn:active,
+  .button:not(.button--tertiary):not(.skip-to-content-link):not(.button--small):active,
+  .heritage-split__button:active,
+  .gd-scenes__cta:active,
+  .gd-scenes__bottom-cta:active,
+  .gd-locmap__btn:active,
+  .gd-locmap__btn--ghost:active,
+  .shopify-payment-button__button:active,
+  .cart__checkout-button:active {
+    opacity: 0.9;
+  }
+
+  /* Disabled state. */
+  .gd-luxury-btn[aria-disabled="true"],
+  .gd-luxury-btn:disabled,
+  .button[aria-disabled="true"]:not(.button--tertiary):not(.skip-to-content-link):not(.button--small),
+  .button:disabled:not(.button--tertiary):not(.skip-to-content-link):not(.button--small) {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>

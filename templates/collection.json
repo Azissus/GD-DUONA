@@ -1,32 +1,55 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "banner": {
       "type": "main-collection-banner",
+      "blocks": {
+        "editorial_BxzXnf": {
+          "type": "editorial",
+          "settings": {
+            "image": "shopify://shop_images/d760d790-4a0e-4485-aa98-1fafe5b95838_a690ad16-5f3d-4941-8216-0a2e71b953dc.png",
+            "title": "Editorial test",
+            "body": "",
+            "cta_label": "Discover",
+            "cta_link": "",
+            "position": 0,
+            "span_cols": 2,
+            "span_rows": 1
+          }
+        }
+      },
+      "block_order": [
+        "editorial_BxzXnf"
+      ],
       "settings": {
-        "show_collection_description": true,
-        "show_collection_image": false,
-        "color_scheme": "scheme-1"
-      }
-    },
-    "product-grid": {
-      "type": "main-collection-product-grid",
-      "settings": {
-        "products_per_page": 16,
-        "columns_desktop": 4,
-        "image_ratio": "adapt",
-        "show_secondary_image": false,
-        "show_vendor": false,
-        "show_rating": false,
-        "enable_filtering": true,
-        "enable_sorting": true,
-        "columns_mobile": "2",
-        "padding_top": 36,
-        "padding_bottom": 36
+        "section_bg_color": "#faf6ef",
+        "hero_title_override": "",
+        "hero_description_override": "",
+        "crumb_home_label": "Home",
+        "crumb_shop_label": "Catalog",
+        "count_label": "types",
+        "default_view": "grid",
+        "show_filters": false,
+        "filter_more_after": 5,
+        "no_filters_text": "No filters available for this collection.",
+        "show_add_to_bag": true,
+        "add_to_bag_label": "Learn more",
+        "new_badge_label": "New",
+        "empty_state_text": "No products in this collection yet.",
+        "brand_mark_alt": "Brand",
+        "brand_mark_link": ""
       }
     }
   },
   "order": [
-    "banner",
-    "product-grid"
+    "banner"
   ]
 }

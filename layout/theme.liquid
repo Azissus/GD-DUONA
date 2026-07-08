@@ -296,6 +296,12 @@
         document.documentElement.classList.add('shopify-design-mode');
       }
     </script>
+
+    {%- comment -%} LocalBusiness JSON-LD for Google rich results / Knowledge Panel {%- endcomment -%}
+    {% render 'gd-localbusiness-schema' %}
+
+    {%- comment -%} Site-wide unified luxury CTA button style. {%- endcomment -%}
+    {% render 'gd-button-style' %}
   </head>
 
   <body class="gradient template-{{ request.page_type | handle }}{% if template == 'index' %} gd-homepage{% endif %}{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">

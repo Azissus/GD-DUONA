@@ -8,6 +8,157 @@
   {% render 'header-search', input_id: 'My-Id'%}
 {% endcomment %}
 
+<style>
+  /* Restyle the search modal to match the header pill — white bg, rounded,
+     centered with a max-width. Close button sits inside the pill on the right.
+     Predictive search results dropdown becomes a separate rounded card below. */
+  /* Outer modal wrapper — Dawn applies modal__content + gradient classes which
+     add a cream-tinted background. Strip them so only our inner pill shows.
+     Padding-top pushes the search pill below the header so they don't overlap.
+     The dropdown is positioned relative to the pill, so it follows. */
+  .search-modal {
+    padding-top: 104px;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    /* Flex-center so the inner pill reliably caps at max-width regardless of
+       Dawn's existing styling on .search-modal__content. */
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+
+  @media screen and (max-width: 989px) {
+    .search-modal {
+      padding-top: 86px;
+    }
+  }
+
+  /* Hide the header's search/X summary icon while the modal is open — the
+     close X inside the search pill handles dismissal, so the duplicate icon
+     in the header is redundant and visually noisy. */
+  .header__search details[open] > summary {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .search-modal.modal__content.gradient,
+  .search-modal.modal__content {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  .search-modal__content {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08) !important;
+    width: calc(100% - 32px) !important;
+    max-width: 1100px !important;
+    margin: 0 !important;
+    padding: 4px 56px 4px 22px !important;
+    min-height: 56px;
+    position: relative;
+    overflow: visible !important;
+    /* Hosts the input row + the absolutely-positioned close button. */
+    display: flex !important;
+    align-items: center !important;
+  }
+
+  .search-modal__content::before,
+  .search-modal__content::after {
+    display: none !important;
+  }
+
+  /* Make the form wrapper fill the available pill width. */
+  .search-modal__content > .search-modal__form,
+  .search-modal__content > predictive-search,
+  .search-modal__content > search-form {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Inner field — strip Dawn's underline / label box so it sits flush in the pill. */
+  .search-modal__content .field {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    min-height: 44px;
+  }
+  .search-modal__content .field::after,
+  .search-modal__content .field::before {
+    display: none !important;
+  }
+
+  .search-modal__content .search__input,
+  .search-modal__content .field__input {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 10px 4px !important;
+    font-size: 14px;
+  }
+  .search-modal__content .field__input:focus { box-shadow: none !important; }
+  .search-modal__content .field__label { left: 4px !important; }
+
+  .search-modal__content .search__button,
+  .search-modal__content .reset__button {
+    background: transparent !important;
+    border: none !important;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: #1a1a1a;
+  }
+
+  .search-modal__close-button {
+    position: absolute !important;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: transparent;
+    border: none;
+    color: #1a1a1a;
+  }
+  .search-modal__close-button:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  /* Predictive results — separate rounded card below the pill */
+  .search-modal__content .predictive-search {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 8px);
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+  }
+
+  @media screen and (max-width: 749px) {
+    .search-modal__content {
+      width: calc(100% - 16px) !important;
+      max-width: none !important;
+      padding: 4px 48px 4px 18px !important;
+    }
+  }
+</style>
+
 <details-modal class="header__search">
   <details>
     <summary

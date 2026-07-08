@@ -1,0 +1,151 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "essays": {
+      "type": "gd-editorial-slider",
+      "blocks": {
+        "s1_starter": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "The Living Ingredient",
+            "heading": "The Starter That Outlived Empires.",
+            "lead": "<p>Before the loaves, before the oven, the raugas.</p>",
+            "body": "<p>Bread, in Lithuania, begins long before any flour is weighed. It begins with the raugas — a living culture of wild yeast and bacteria, fed on rye and water, awake for as long as someone tends to it.</p><p>Some starters in this country are older than the country itself. They were carried through wars in clay jars. They were hidden in cellars during occupations. They were divided and given to neighbors when bakeries burned. A piece the size of a fist, fed properly, will keep a baker in bread for the rest of their life — and the next baker after that.</p><p>We feed ours every morning. It is older than the floor it sits on. It will outlast us.</p><p>The wood matters. Traditional Lithuanian bakers fermented in <em>duonkubiliai</em> — wooden troughs whose grain holds the culture in its pores. You can scrape one clean and the next batch will still rise. Wood remembers. Stainless steel doesn't.</p><p>There is something quiet about working with a thing older than yourself. You do not own it. You feed it, and it feeds you back.</p>"
+          }
+        },
+        "s2_oven": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "The Oven",
+            "heading": "Fire, Stone, Time.",
+            "lead": "<p>The oven does not bake the bread. It releases what was already there.</p>",
+            "body": "<p>A wood-fired oven is not a tool. It is a building inside a building — bricks and stone laid in a way that turns fire into memory. The bricks store heat the way a deep lake stores summer: slowly, patiently, for hours after the source is gone.</p><p>We start the fire long before the dough is ready. Birch and oak, burned down to embers, then to ash. The bricks glow. The whole oven becomes a single warm body.</p><p>When the fire is swept out, the heat stays. This is the moment the bakery gets quiet. The dough goes onto the <em>liže</em> — the long wooden peel — and slides into the dark, ash-dusted floor of the oven. The door closes.</p><p>The first hour is fierce. The crust sets. The loaf jumps. The second hour is slower. The third, slower still. By the time the bread comes out, the heat has worked through every layer of the dough; the crust is nearly black; the crumb is dense, faintly sweet from its own caramelized sugars.</p><p>You cannot rush this oven. You can only listen to it.</p>"
+          }
+        },
+        "s3_plikyta": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Plikyta",
+            "heading": "Why the Bread Is Dark.",
+            "lead": "<p>This is the part most bakers won't do. So most bread isn't ours.</p>",
+            "body": "<p>The Lithuanian crust has a color that's hard to describe — somewhere between cocoa and damp earth, almost black at the edges. It's not from a longer bake or a hotter oven. It's from a step that happens a full day before baking even begins.</p><p>It's called <em>plikyta</em> — scalded rye. A portion of the rye flour is mixed with very hot water and left to rest, sometimes overnight. The heat breaks down the starches into simpler sugars. The flour, in effect, sweetens itself — no honey, no malt, no additive. Just chemistry and patience.</p><p>When this scalded mash is folded into the rest of the dough and fermented with our starter, the slow-developing flavors deepen further. By the time the loaf reaches the oven, it has been alive for over twenty-four hours.</p><p>In the bake, those sugars caramelize. Slowly. Layer by layer. The Maillard reaction happens not in minutes, as it does in modern bread, but in hours.</p><p>Most bakeries don't do plikyta. It costs a day. It costs space. It costs the kind of attention that doesn't scale.</p><p>We do it. That's why our bread looks the way it does. And why it tastes like nothing else on the shelf.</p>"
+          }
+        },
+        "s4_list": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "The List",
+            "heading": "Salt, Water, Rye.",
+            "lead": "<p>Three words. Three ingredients. Everything else is decision.</p>",
+            "body": "<p>Walk into a modern industrial bakery and read the back of a loaf. You will find emulsifiers, dough conditioners, mold inhibitors, accelerators, \"improvers.\" Twelve to twenty ingredients in something called bread.</p><p>Walk into ours and read the same label. You will find rye flour, water, salt, and our starter. That is the entire list.</p><p>This is not a marketing decision. It's older than marketing. Lithuanian rye bread, made the way it has been made for centuries, has never required anything else. The flour ferments itself. The starter does the lifting. The salt does what salt does. The water does what water does.</p><p>The temptation, even now, is to add. Something to make the dough easier to handle. Something to extend shelf life. Something to make the crumb a little softer, the rise a little taller.</p><p>We don't.</p><p>The shortest ingredient list is the hardest discipline. There is nothing to hide behind. Every weakness in the flour, every error in the timing, every flaw in the bake comes through. You taste the bakery, not the additives.</p><p>Our bread is what's left when nothing else is allowed in.</p>"
+          }
+        },
+        "s5_customs": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Old Customs",
+            "heading": "Bread Was Sacred Here.",
+            "lead": "<p>In Lithuania, you do not throw bread away.</p>",
+            "body": "<p>If a piece of bread fell on the floor in your grandmother's kitchen, you picked it up. You kissed it. You apologized to it. You did not waste it.</p><p>These were not metaphors. They were rules — passed quietly, never written, observed in country homes the way some people observe prayer. Stale bread was given to animals or burned. It was never thrown out. Before each loaf went into the oven, a small cross was scratched into the dough — not always for Christ, originally, but for the spirit of the grain that came before Him.</p><p>Lithuania was the last pagan country in Europe. We were not Christianized until 1387. The old beliefs about the field, the harvest, the bread — they did not vanish when the new faith arrived. They settled underneath it. They are still there, in the gestures.</p><p>When a guest arrives at a Lithuanian door, they are met with bread and salt. The bread for life and abundance. The salt for the bitter parts.</p><p>We bake with all of this in mind. The loaf is not a product. It is a guest at the table — and you do not insult a guest with shortcuts.</p>"
+          }
+        },
+        "s6_karavojus": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Karavojus",
+            "heading": "The Wedding Loaf.",
+            "lead": "<p>At a Lithuanian wedding, the bread arrives before the bride.</p>",
+            "body": "<p>The <em>karavojus</em> is not a cake. It is a loaf — sometimes massive, sometimes braided, decorated with small birds and flowers shaped from rye dough by hand. It sits at the center of the wedding table, and around it the entire ceremony moves.</p><p>The parents of the couple stand behind it. They lift it. They bless the marriage over it. Bread and salt are offered to the bride and groom together — the bread for prosperity, the salt for the difficulty that any honest life contains. A piece is broken. A piece is shared. The room watches.</p><p>The same loaf, in different forms, marks the other passages too. At a baptism, a small loaf is placed in the cradle for the child's first night at home. At a funeral, bread is broken at the meal that follows the burial. What remains is given to the poor or laid back into the earth.</p><p>The thread is consistent: bread marks every door a Lithuanian walks through.</p><p>We still bake karavojus by hand, to order. One baker. One full day. The loaves feed a hundred people. They don't appear on a price list — every one is different. If you need one, write to us.</p>"
+          }
+        },
+        "s7_heritage": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "National Heritage Product",
+            "heading": "Certified by the Nation.",
+            "lead": "<p>A bread the Lithuanian state itself decided to protect.</p>",
+            "body": "<p>In 2008, Lithuania created something rare: a national register for crafts the state wants to protect. Things made the same way for a hundred years or more. Things that, once lost, cannot be recovered.</p><p>It is called the National Heritage Product certification — <em>Tautinio paveldo produktas</em> — administered by the Ministry of Agriculture under a law passed in 2007. To carry the mark, a product must clear three tests at once: it must have been made in Lithuania for at least a century, made in Lithuania, and made from traditional materials using old technologies (or modern equivalents that preserve the original character).</p><p>There are two tiers. <strong>Category A</strong> is for the authentic article — at least 50% handmade, produced with the old technologies themselves. <strong>Category B</strong> permits modern equipment, provided the result still meets the standard.</p><p>Our bread is Category A. Every loaf, shaped by hand, fermented in wood, baked in fire.</p><p>In all of 2025, only 94 products across the country received this certification. Most were culinary: breads, pastries, beverages, herbs. Each application is reviewed by an expert commission appointed by the Ministry, which examines production photographs and video and submits a recommendation to the Minister of Agriculture, who signs off — or doesn't.</p><p>We were not asked to bake this way. We choose to. The certification simply confirms what the bread already is.</p>"
+          }
+        },
+        "s8_grain": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "The Grain",
+            "heading": "A Field in Aukštaitija.",
+            "lead": "<p>The bread starts a year before it's baked.</p>",
+            "body": "<p>Wine writers talk about <em>terroir</em> — the particular soil and weather and slope that gives a vineyard its voice. They rarely talk about rye. But rye has terroir too, and Lithuanian rye has more of it than most.</p><p>The variety is traditional Lithuanian winter rye — slower-growing, deeper-rooted, hardier than the modern hybrid strains favored by industrial agriculture. It survives a Lithuanian winter under snow. It wakes in late spring, stretches through a short summer, and is harvested before the autumn rains.</p><p>The soil here is glacial — sandy in places, clay in others, scattered with the small stones the last ice age left behind. The climate is cold and unhurried. The growing season is short, which means the grain has less time to dilute itself. What it loses in volume, it gains in character.</p><p>The flour is stone-milled, not roller-milled. Stone milling is slower; it generates less heat; it keeps more of what the grain actually is. Roller milling strips. Stones grind.</p><p>You can taste the difference. We can, anyway. And once you know what to look for, you can too.</p>"
+          }
+        },
+        "s9_map": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "The Bread Map",
+            "heading": "Four Regions, Four Breads.",
+            "lead": "<p>Lithuania is a small country. Its bread is not.</p>",
+            "body": "<p>Lithuania has four ethnographic regions, and each one bakes differently. The dough you grew up with depends on the rain that fell on the field where the grain grew, and on the grandmother who taught you the recipe.</p><p><strong>Aukštaitija</strong> — the highlands of the north and east. The classic peasant loaf: dark, dense, almost always plikyta (scalded). Long-fermented. The bread most foreigners picture when they picture Lithuanian rye.</p><p><strong>Žemaitija</strong> — the lowlands of the west, near the coast. Drier, denser still. Often baked on cabbage leaves, which leave their imprint on the bottom crust. The sour notes are sharper here. The crust is harder.</p><p><strong>Dzūkija</strong> — the south, the forest country. The soil is sandy and the loaves are lighter. Rye is sometimes blended with potato or buckwheat, depending on the harvest. Mushroom soup and Dzūkijos bread is one of the great pairings of Lithuanian cooking.</p><p><strong>Suvalkija</strong> — the southwest, the breadbasket. The richest soil in the country. The bread here was historically the celebratory bread — closer to a wheat-rye blend, finer crumb, often the loaves baked for weddings and feasts.</p><p>Four regions. Four breads. One country.</p>"
+          }
+        },
+        "s10_ajeras": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Ajeras",
+            "heading": "The Calamus Leaf.",
+            "lead": "<p>Almost no one does this anymore. We do.</p>",
+            "body": "<p><em>Ajeras</em> — sweet flag, <em>Acorus calamus</em> — is a tall, water-loving plant that grew along Lithuanian rivers and pond edges for centuries. Its long, sword-shaped leaves were cut in late summer, dried, and stored.</p><p>The traditional baker would lay these leaves across the floor of the oven before sliding the loaves in. The bread would bake directly on the leaves. Two things happened. The leaves prevented the dough from sticking to the hot stone. And — more importantly — they imparted a faint herbal sweetness to the bottom crust. Not strong. Almost subliminal. But there.</p><p>Industrial baking has no use for this. Trays replaced leaves. Speed replaced detail. The calamus stopped appearing under the loaves, and almost no one noticed.</p><p>We notice. We still cut and dry our own ajeras in late summer. We still use it. It costs us a small amount of time. It changes the bread in a way that you might not be able to name, but you can taste.</p><p>This is the kind of detail a bakery either keeps or doesn't. There is no middle. We keep it because someone, somewhere in our line of bakers, decided it was worth doing — and we agreed.</p><p>That's the whole job, really. To agree with the right people, and not let go.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "s1_starter",
+        "s2_oven",
+        "s3_plikyta",
+        "s4_list",
+        "s5_customs",
+        "s6_karavojus",
+        "s7_heritage",
+        "s8_grain",
+        "s9_map",
+        "s10_ajeras"
+      ],
+      "name": "Essay slider",
+      "settings": {
+        "hero_image": "shopify://shop_images/gas-fire-pit-at-night.jpg",
+        "hero_focus": "center center",
+        "hero_height_desktop": 70,
+        "hero_height_mobile": 50,
+        "aria_label": "We guard the old recipes",
+        "slide_min_height_desktop": 600,
+        "slide_min_height_mobile": 700,
+        "bg_color": "#f5f1ea",
+        "eyebrow_color": "#8a7f6e",
+        "heading_color": "#1a1a1a",
+        "lead_color": "#3d3d3d",
+        "text_color": "#5a5a5a",
+        "padding_top_desktop": 0,
+        "padding_bottom_desktop": 120,
+        "padding_top_mobile": 0,
+        "padding_bottom_mobile": 80
+      }
+    },
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    }
+  },
+  "order": [
+    "essays",
+    "main"
+  ]
+}

@@ -1,7 +1,119 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
+    "gd_hero_slideshow_jycWLC": {
+      "type": "gd-hero-slideshow",
+      "blocks": {
+        "slide_cRBP3w": {
+          "type": "slide",
+          "settings": {
+            "nav_shape": "dot",
+            "nav_label": "",
+            "eyebrow": "",
+            "heading": "Bread baked the way our ancestors meant it to be.",
+            "subheading": "",
+            "cta_primary_label": "",
+            "cta_primary_link": "",
+            "cta_secondary_label": "",
+            "cta_secondary_link": "",
+            "image": "shopify://shop_images/f3bebfbf-d447-49cd-88e5-0f4f9b0b0f9a.png",
+            "image_position": "center center",
+            "overlay_opacity": 40,
+            "text_alignment": "center",
+            "vertical_position": "center"
+          }
+        },
+        "slide_zpzTFm": {
+          "type": "slide",
+          "settings": {
+            "nav_shape": "dot",
+            "nav_label": "",
+            "eyebrow": "",
+            "heading": "Were to find our bread",
+            "subheading": "",
+            "cta_primary_label": "Near you",
+            "cta_primary_link": "",
+            "cta_secondary_label": "",
+            "cta_secondary_link": "",
+            "image": "shopify://shop_images/cracking-an-egg-above-fresh-dough-on-marble-surface.jpg",
+            "image_position": "center center",
+            "overlay_opacity": 40,
+            "text_alignment": "left",
+            "vertical_position": "center"
+          }
+        },
+        "slide_heritage": {
+          "type": "slide",
+          "settings": {
+            "nav_shape": "dot",
+            "nav_label": "",
+            "eyebrow": "HERITAGE",
+            "heading": "Custodians of Lithuanian culinary tradition.",
+            "subheading": "<p>Our bakery is officially recognized as a custodian of Lithuanian national and culinary heritage — an honor granted to makers who keep traditional recipes and methods alive.</p>",
+            "cta_primary_label": "Learn more",
+            "cta_primary_link": "shopify://pages/lithuanian-heritage",
+            "cta_secondary_label": "",
+            "cta_secondary_link": "",
+            "image": "shopify://shop_images/0ddd248c-5d75-4f77-8f3f-0e8e91687570.png",
+            "image_position": "center center",
+            "overlay_opacity": 55,
+            "text_alignment": "center",
+            "vertical_position": "center"
+          }
+        },
+        "slide_yU79L9": {
+          "type": "slide",
+          "settings": {
+            "nav_shape": "dot",
+            "nav_label": "",
+            "eyebrow": "",
+            "heading": "Guideliu Duona",
+            "subheading": "<p>Founded year 1997, now pass down to----</p>",
+            "cta_primary_label": "",
+            "cta_primary_link": "",
+            "cta_secondary_label": "",
+            "cta_secondary_link": "",
+            "image": "shopify://shop_images/f47c5401-86f6-4b08-86d3-4aa49a13d169.png",
+            "image_position": "center center",
+            "overlay_opacity": 80,
+            "text_alignment": "left",
+            "vertical_position": "flex-end"
+          }
+        }
+      },
+      "block_order": [
+        "slide_cRBP3w",
+        "slide_heritage",
+        "slide_zpzTFm",
+        "slide_yU79L9"
+      ],
+      "name": "GD Hero slideshow",
+      "settings": {
+        "autoplay": true,
+        "interval": 5500,
+        "transition_ms": 700,
+        "loop": true,
+        "pause_on_hover": true,
+        "show_arrows": false,
+        "show_dots": true,
+        "color_scheme": "",
+        "min_height": 90,
+        "min_height_mobile": 75,
+        "extend_under_header": true,
+        "aria_label": "Hero slideshow"
+      }
+    },
     "hero": {
       "type": "gd-hero",
+      "disabled": true,
       "settings": {
         "eyebrow": "Since generations",
         "heading": "Bread baked the way our ancestors meant it to be.",
@@ -10,15 +122,76 @@
         "cta_primary_link": "",
         "cta_secondary_label": "Where to find us",
         "cta_secondary_link": "",
+        "image": "shopify://shop_images/Screenshot_2026-04-24_214228.png",
+        "video": "shopify://files/videos/hf_20260424_182318_118bc8b8-0ab9-481c-ad96-ef53188eefe7.mp4",
         "image_position": "center center",
         "overlay_opacity": 40,
         "enable_parallax": true,
         "color_scheme": "scheme-3",
         "text_alignment": "center",
-        "vertical_position": "center",
+        "vertical_position": "flex-start",
         "min_height": 95,
         "min_height_mobile": 80,
-        "show_scroll_indicator": true
+        "show_scroll_indicator": false
+      }
+    },
+    "recognition": {
+      "type": "rich-text",
+      "blocks": {
+        "eyebrow": {
+          "type": "caption",
+          "settings": {
+            "caption": "Heritage",
+            "text_style": "caption-with-letter-spacing",
+            "text_size": "medium"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Custodians of Lithuanian culinary tradition.",
+            "heading_size": "h0"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Our bakery is officially recognized as a custodian of Lithuanian national and culinary heritage — an honor granted to makers who keep traditional recipes and methods alive. For us it's not a certification; it's how we've always worked.</p>"
+          }
+        },
+        "badges": {
+          "type": "badges",
+          "settings": {
+            "badge_1": "shopify://shop_images/038e5db4-46a1-4171-a5c6-5d09ab0f7c14_a0e76d7e-c7ea-403e-960e-cf0af1e13d67.png",
+            "badge_1_alt": "Lietuvos tautinis paveldas",
+            "badge_1_link": "",
+            "badge_1_scale": 100,
+            "badge_2": "shopify://shop_images/71e9fe67-587f-4e9d-8f87-13ee18a0780b_795ea1ca-b713-4abc-a09d-b65c35bcb807.png",
+            "badge_2_alt": "Kulinarijos paveldo fondas",
+            "badge_2_link": "",
+            "badge_2_scale": 120,
+            "badge_size": 168,
+            "open_in_new_tab": false
+          }
+        }
+      },
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text",
+        "badges"
+      ],
+      "disabled": true,
+      "settings": {
+        "desktop_content_position": "center",
+        "content_alignment": "center",
+        "color_scheme": "scheme-3",
+        "full_width": true,
+        "background_image": "shopify://shop_images/72c081fc-99ba-4e00-be7c-fc0ef7441c5a.png",
+        "background_image_position": "center center",
+        "background_overlay_opacity": 20,
+        "padding_top": 100,
+        "padding_bottom": 100
       }
     },
     "about": {
@@ -28,7 +201,8 @@
           "type": "caption",
           "settings": {
             "caption": "Since generations",
-            "caption_size": "medium"
+            "text_style": "caption-with-letter-spacing",
+            "text_size": "medium"
           }
         },
         "heading": {
@@ -45,59 +219,123 @@
           }
         }
       },
-      "block_order": ["eyebrow", "heading", "text"],
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text"
+      ],
+      "disabled": true,
       "settings": {
         "desktop_content_position": "center",
         "content_alignment": "center",
         "color_scheme": "scheme-1",
         "full_width": true,
+        "background_image_position": "center center",
+        "background_overlay_opacity": 40,
         "padding_top": 100,
         "padding_bottom": 0
       }
     },
-    "showcase": {
+    "showcase_light_bread": {
       "type": "gd-product-showcase",
-      "blocks": {
-        "light-bread": {
-          "type": "product_item",
-          "settings": {
-            "eyebrow": "Light bread",
-            "title": "Šviesi duona",
-            "description": "<p>Soft crumb, nutty finish, lightly malted crust. Baked fresh daily in our wood-fired oven from a single sourdough starter we've kept alive for decades.</p>",
-            "tags": "Sourdough, Long ferment, Wood-fired"
-          }
-        },
-        "dark-bread": {
-          "type": "product_item",
-          "settings": {
-            "eyebrow": "Dark bread",
-            "title": "Juoda ruginė",
-            "description": "<p>Dense, deeply flavored rye loaf with a caramelized crust. Made with whole rye flour and a natural rye starter — the kind our grandparents grew up with.</p>",
-            "tags": "100% rye, Traditional, Deep crust"
-          }
-        },
-        "cookies": {
-          "type": "product_item",
-          "settings": {
-            "eyebrow": "Cookies",
-            "title": "Sausainiai",
-            "description": "<p>Butter-rich, hand-cut shortbread and seasonal biscuits. Made in small batches alongside the bread, often with local honey or berries from nearby farms.</p>",
-            "tags": "Small batch, Butter, Seasonal"
-          }
-        }
-      },
-      "block_order": ["light-bread", "dark-bread", "cookies"],
       "settings": {
-        "eyebrow": "Our breads",
-        "heading": "Simple ingredients. Ancient methods.",
-        "text": "<p>Every loaf and pastry that leaves our wood-fired oven carries a story of place, season, and patience.</p>",
-        "intro_alignment": "center",
-        "color_scheme": "scheme-1",
-        "accent_color": "#8B4A2E",
-        "accent_soft_color": "#F2EAD9",
-        "max_width": 1400,
-        "padding_top": 100,
-        "padding_bottom": 100
+        "hero_image": "shopify://shop_images/generate-light-bread.png",
+        "hero_image_alt": "",
+        "hero_focus": "center center",
+        "hero_width": "contained",
+        "hero_height_desktop": 60,
+        "hero_height_mobile": 55,
+        "hero_overlay": 0,
+        "eyebrow": "LIGHT BREAD",
+        "heading": "Šviesi duona.",
+        "body": "Soft crumb, nutty finish, lightly malted crust. Baked fresh daily in our wood-fired oven from a single sourdough starter we've kept alive for decades.",
+        "cta_label": "Explore the whole collection",
+        "cta_link": "shopify://collections/light-bread",
+        "cta_label_2": "",
+        "cta_link_2": "",
+        "btn_primary_bg": "#201812",
+        "btn_primary_text": "#faf6ef",
+        "btn_secondary_border": "#201812",
+        "btn_secondary_text": "#201812",
+        "columns_desktop": 4,
+        "grid_gap": 24,
+        "bg_color": "#faf6ef",
+        "text_color": "#201812",
+        "muted_color": "#8b4a2e",
+        "link_color": "#8b4a2e",
+        "image_bg": "#f2ead9",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "showcase_dark_bread": {
+      "type": "gd-product-showcase",
+      "settings": {
+        "hero_image": "shopify://shop_images/dark-black-sourdough-bread-4k.png",
+        "hero_image_alt": "",
+        "hero_focus": "center center",
+        "hero_width": "contained",
+        "hero_height_desktop": 60,
+        "hero_height_mobile": 55,
+        "hero_overlay": 0,
+        "eyebrow": "DARK BREAD",
+        "heading": "Juoda ruginė.",
+        "body": "Dense, deeply flavored rye loaf with a caramelized crust. Made with whole rye flour and a natural rye starter — the kind our grandparents grew up with.",
+        "cta_label": "Explore the whole collection",
+        "cta_link": "shopify://collections/dark-bread",
+        "cta_label_2": "",
+        "cta_link_2": "",
+        "btn_primary_bg": "#201812",
+        "btn_primary_text": "#faf6ef",
+        "btn_secondary_border": "#201812",
+        "btn_secondary_text": "#201812",
+        "columns_desktop": 4,
+        "grid_gap": 24,
+        "bg_color": "#faf6ef",
+        "text_color": "#201812",
+        "muted_color": "#8b4a2e",
+        "link_color": "#8b4a2e",
+        "image_bg": "#f2ead9",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
+      }
+    },
+    "showcase_cookies": {
+      "type": "gd-product-showcase",
+      "settings": {
+        "hero_image": "shopify://shop_images/artisan-cookies.png",
+        "hero_image_alt": "",
+        "hero_focus": "center center",
+        "hero_width": "contained",
+        "hero_height_desktop": 60,
+        "hero_height_mobile": 55,
+        "hero_overlay": 0,
+        "eyebrow": "COOKIES",
+        "heading": "Sausainiai.",
+        "body": "Butter-rich, hand-cut shortbread and seasonal biscuits. Made in small batches alongside the bread, often with local honey or berries from nearby farms.",
+        "cta_label": "Explore the whole collection",
+        "cta_link": "shopify://collections/cookies",
+        "cta_label_2": "",
+        "cta_link_2": "",
+        "btn_primary_bg": "#201812",
+        "btn_primary_text": "#faf6ef",
+        "btn_secondary_border": "#201812",
+        "btn_secondary_text": "#201812",
+        "columns_desktop": 4,
+        "grid_gap": 24,
+        "bg_color": "#faf6ef",
+        "text_color": "#201812",
+        "muted_color": "#8b4a2e",
+        "link_color": "#8b4a2e",
+        "image_bg": "#f2ead9",
+        "padding_top": 80,
+        "padding_bottom": 80,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 56
       }
     },
     "process": {
@@ -106,6 +344,7 @@
         "step-1": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/fresh-bread-and-jam.jpg",
             "title": "Natural starter",
             "text": "Cultured and kept alive in wooden containers, fermented slowly with nothing but flour and water."
           }
@@ -113,6 +352,7 @@
         "step-2": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/close-up-of-fresh-bread.jpg",
             "title": "Hand-formed dough",
             "text": "Every loaf is shaped by hand — no machines touch the dough between mixing and oven."
           }
@@ -120,6 +360,7 @@
         "step-3": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/gas-fire-pit-at-night.jpg",
             "title": "Wood-fired bake",
             "text": "Fired in a traditional wood-burning oven that gives our bread its deep crust and slow-cooked aroma."
           }
@@ -127,20 +368,34 @@
         "step-4": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/flat-lay-of-baked-bread-with-apples-and-oats.jpg",
             "title": "Fresh loaf",
             "text": "Pulled from the oven before dawn and delivered to local markets the same morning."
           }
         }
       },
-      "block_order": ["step-1", "step-2", "step-3", "step-4"],
+      "block_order": [
+        "step-1",
+        "step-2",
+        "step-3",
+        "step-4"
+      ],
       "settings": {
         "eyebrow": "From starter to loaf",
         "heading": "How we bake.",
         "text": "<p>Four steps, unchanged for generations. Nothing fast, nothing automated — just time, fire, and hands.</p>",
-        "intro_alignment": "left",
+        "intro_alignment": "center",
+        "intro_heading_color": "#1f1410",
+        "intro_body_color": "#d9ccb0",
+        "scene_scroll_vh": 100,
+        "show_dots": true,
+        "cursor_hint_text": "",
+        "mobile_hint_text": "",
+        "scene_bg_color": "#493127",
+        "scene_text_color": "#d9ccb0",
         "color_scheme": "scheme-2",
-        "accent_color": "#8B4A2E",
-        "divider_color": "#D9CCB0",
+        "accent_color": "#1f1410",
+        "divider_color": "#d9ccb0",
         "max_width": 1400,
         "padding_top": 100,
         "padding_bottom": 100
@@ -186,53 +441,71 @@
           }
         }
       },
-      "block_order": ["vilnius", "kaunas", "klaipeda"],
+      "block_order": [
+        "vilnius",
+        "kaunas",
+        "klaipeda"
+      ],
+      "disabled": true,
       "settings": {
         "eyebrow": "Local markets",
         "heading": "Where to find our bread.",
         "text": "<p>You'll find us at the following city markets. Come by, say hello, and bring a loaf home.</p>",
         "intro_alignment": "center",
         "color_scheme": "scheme-1",
-        "accent_color": "#8B4A2E",
-        "card_bg": "#F2EAD9",
-        "card_border": "#E8DEC8",
+        "accent_color": "#8b4a2e",
+        "card_bg": "#f2ead9",
+        "card_border": "#e8dec8",
         "max_width": 1400,
         "padding_top": 100,
         "padding_bottom": 100
       }
     },
-    "recognition": {
-      "type": "rich-text",
+    "gd_location_map_YJFE7Y": {
+      "type": "gd-location-map",
       "blocks": {
-        "eyebrow": {
-          "type": "caption",
+        "location_NrEiPr": {
+          "type": "location",
           "settings": {
-            "caption": "Heritage",
-            "caption_size": "medium"
-          }
-        },
-        "heading": {
-          "type": "heading",
-          "settings": {
-            "heading": "Custodians of Lithuanian culinary tradition.",
-            "heading_size": "h0"
-          }
-        },
-        "text": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Our bakery is officially recognized as a custodian of Lithuanian national and culinary heritage — an honor granted to makers who keep traditional recipes and methods alive. For us it's not a certification; it's how we've always worked.</p>"
+            "name": "UAB Gudelių duona",
+            "badge": "Flagship",
+            "featured": true,
+            "address_line_1": "UAB Gudelių duona, Gudelių k. 7, 80107 - Siauliai",
+            "address_line_2": "",
+            "city_state_country": "Lithuania",
+            "phone": "",
+            "email": "",
+            "hours": "Mon–Sun, 8:30–19:00 / May - October\nMon–Sun, 8:30–18:00  / October-May",
+            "latitude": "55.883014",
+            "longitude": "23.476917",
+            "google_maps_url": "",
+            "button_label": "Open in Google Maps",
+            "note": ""
           }
         }
       },
-      "block_order": ["eyebrow", "heading", "text"],
+      "block_order": [
+        "location_NrEiPr"
+      ],
+      "name": "GD Location Map",
       "settings": {
-        "desktop_content_position": "center",
-        "content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "full_width": true,
-        "padding_top": 100,
-        "padding_bottom": 100
+        "eyebrow": "Find us",
+        "heading": "<h2>Where to taste our bread.</h2>",
+        "text": "<p>Visit us at the bakery, or find our bread at one of these local markets and partner shops.</p>",
+        "google_maps_api_key": "AIzaSyABRnLEvOIO0OLBrvbX9kL_Y2smC9Dqogw",
+        "google_maps_map_id": "AIzaSyABRnLEvOIO0OLBrvbX9kL_Y2smC9Dqogw",
+        "default_zoom": 12,
+        "active_zoom": 15,
+        "show_search": true,
+        "search_placeholder": "Search locations…",
+        "list_view_label": "List view",
+        "map_view_label": "Map view",
+        "loader_text": "Warming up the oven…",
+        "section_bg_color": "#201812",
+        "map_height_desktop": 540,
+        "map_height_mobile": 420,
+        "padding_top": 64,
+        "padding_bottom": 64
       }
     },
     "contact": {
@@ -242,7 +515,8 @@
           "type": "caption",
           "settings": {
             "caption": "Come by",
-            "caption_size": "medium"
+            "text_style": "caption-with-letter-spacing",
+            "text_size": "medium"
           }
         },
         "heading": {
@@ -259,24 +533,88 @@
           }
         }
       },
-      "block_order": ["eyebrow", "heading", "text"],
+      "block_order": [
+        "eyebrow",
+        "heading",
+        "text"
+      ],
+      "disabled": true,
       "settings": {
         "desktop_content_position": "center",
         "content_alignment": "center",
-        "color_scheme": "scheme-1",
+        "color_scheme": "scheme-4",
         "full_width": true,
+        "background_image_position": "center center",
+        "background_overlay_opacity": 40,
         "padding_top": 100,
         "padding_bottom": 100
+      }
+    },
+    "gd_google_reviews_R3JWhy": {
+      "type": "gd-google-reviews",
+      "blocks": {
+        "review_J6JKxX": {
+          "type": "review",
+          "settings": {
+            "name": "Anna K.",
+            "date": "2 weeks ago",
+            "rating": 5,
+            "text": "<p>Best traditional Lithuanian bread I've ever tasted — exactly the way grandma used to make it.</p>"
+          }
+        },
+        "review_GMqDKA": {
+          "type": "review",
+          "settings": {
+            "name": "Anna K.",
+            "date": "2 weeks ago",
+            "rating": 5,
+            "text": "<p>Best traditional Lithuanian bread I've ever tasted — exactly the way grandma used to make it.</p>"
+          }
+        },
+        "review_KmW9gB": {
+          "type": "review",
+          "settings": {
+            "name": "Anna K.",
+            "date": "2 weeks ago",
+            "rating": 5,
+            "text": "<p>Best traditional Lithuanian bread I've ever tasted — exactly the way grandma used to make it.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "review_J6JKxX",
+        "review_GMqDKA",
+        "review_KmW9gB"
+      ],
+      "name": "Google reviews",
+      "settings": {
+        "eyebrow": "Reviews",
+        "heading": "What our customers say",
+        "show_summary": true,
+        "show_google_logo": true,
+        "cta_label": "View all reviews on Google",
+        "cta_url": "",
+        "color_scheme": "scheme-4",
+        "section_bg_color": "#201812",
+        "columns_desktop": 3,
+        "max_width": 1200,
+        "padding_top": 80,
+        "padding_bottom": 80
       }
     }
   },
   "order": [
+    "gd_hero_slideshow_jycWLC",
     "hero",
+    "recognition",
     "about",
-    "showcase",
+    "showcase_light_bread",
+    "showcase_dark_bread",
+    "showcase_cookies",
     "process",
     "markets",
-    "recognition",
-    "contact"
+    "gd_location_map_YJFE7Y",
+    "contact",
+    "gd_google_reviews_R3JWhy"
   ]
 }

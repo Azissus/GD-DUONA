@@ -12,10 +12,59 @@
       padding-bottom: {{ section.settings.padding_bottom }}px;
     }
   }
+
+  .rich-text__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2.4rem;
+    margin: 1.6rem 0 0;
+  }
+
+  .rich-text__badge-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  .rich-text__badge {
+    display: block;
+    width: calc(var(--rt-badge-size, 14.4rem) * var(--rt-badge-scale, 100) / 100);
+    height: auto;
+    max-width: 100%;
+  }
+
+  a.rich-text__badge-item {
+    transition: transform 0.2s ease;
+  }
+
+  a.rich-text__badge-item:hover {
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  @media screen and (max-width: 749px) {
+    .rich-text__badges {
+      gap: 1.6rem;
+    }
+  }
 {%- endstyle -%}
 
+{%- liquid
+  assign bg_image = section.settings.background_image
+  assign bg_position = section.settings.background_image_position | default: 'center center'
+  assign overlay_pct = section.settings.background_overlay_opacity | default: 0
+  assign overlay_alpha = 0.0 | plus: overlay_pct | divided_by: 100.0
+-%}
+
 <div class="isolate{% unless section.settings.full_width %} page-width{% endunless %}">
-  <div class="rich-text content-container color-{{ section.settings.color_scheme }} gradient{% if section.settings.full_width %} rich-text--full-width content-container--full-width{% endif %} section-{{ section.id }}-padding">
+  <div
+    class="rich-text content-container color-{{ section.settings.color_scheme }} gradient{% if section.settings.full_width %} rich-text--full-width content-container--full-width{% endif %} section-{{ section.id }}-padding{% if bg_image != blank %} rich-text--has-bg-image{% endif %}"
+    {%- if bg_image != blank -%}
+      style="background-image: linear-gradient(rgba(0,0,0,{{ overlay_alpha }}), rgba(0,0,0,{{ overlay_alpha }})), url({{ bg_image | image_url: width: 2400 }}); background-size: cover; background-position: {{ bg_position }}; background-repeat: no-repeat;"
+    {%- endif -%}
+  >
     <div class="rich-text__wrapper rich-text__wrapper--{{ section.settings.desktop_content_position }}{% if section.settings.full_width %} page-width{% endif %}">
       <div class="rich-text__blocks {{ section.settings.content_alignment }}">
         {%- for block in section.blocks -%}
@@ -87,6 +136,48 @@
                   </a>
                 {%- endif -%}
               </div>
+            {%- when 'badges' -%}
+              {%- assign badge_size_px = block.settings.badge_size | default: 144 -%}
+              <div
+                class="rich-text__badges{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+                style="--rt-badge-size: {{ badge_size_px }}px;"
+                {{ block.shopify_attributes }}
+                {% if settings.animations_reveal_on_scroll %}
+                  data-cascade
+                  style="--animation-order: {{ forloop.index }}; --rt-badge-size: {{ badge_size_px }}px;"
+                {% endif %}
+              >
+                {%- for i in (1..2) -%}
+                  {%- assign img_key = 'badge_' | append: i -%}
+                  {%- assign alt_key = 'badge_' | append: i | append: '_alt' -%}
+                  {%- assign link_key = 'badge_' | append: i | append: '_link' -%}
+                  {%- assign scale_key = 'badge_' | append: i | append: '_scale' -%}
+                  {%- assign img = block.settings[img_key] -%}
+                  {%- assign alt_text = block.settings[alt_key] | default: 'Heritage badge' -%}
+                  {%- assign link_url = block.settings[link_key] -%}
+                  {%- assign scale_pct = block.settings[scale_key] | default: 100 -%}
+                  {%- if img != blank -%}
+                    {%- if link_url != blank -%}
+                      <a
+                        href="{{ link_url }}"
+                        class="rich-text__badge-item"
+                        style="--rt-badge-scale: {{ scale_pct }};"
+                        {% if block.settings.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}
+                      >
+                    {%- else -%}
+                      <span class="rich-text__badge-item" style="--rt-badge-scale: {{ scale_pct }};">
+                    {%- endif -%}
+                    {{ img | image_url: width: 480 | image_tag:
+                      loading: 'lazy',
+                      class: 'rich-text__badge',
+                      alt: alt_text,
+                      widths: '160, 240, 320, 480',
+                      sizes: '(max-width: 749px) 30vw, 160px'
+                    }}
+                    {%- if link_url != blank -%}</a>{%- else -%}</span>{%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
           {%- endcase -%}
         {%- endfor -%}
       </div>
@@ -154,6 +245,39 @@
       "id": "full_width",
       "default": true,
       "label": "t:sections.rich-text.settings.full_width.label"
+    },
+    {
+      "type": "header",
+      "content": "Background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "Image"
+    },
+    {
+      "type": "select",
+      "id": "background_image_position",
+      "label": "Image position",
+      "default": "center center",
+      "options": [
+        { "value": "center center", "label": "Center" },
+        { "value": "center top", "label": "Top" },
+        { "value": "center bottom", "label": "Bottom" },
+        { "value": "left center", "label": "Left" },
+        { "value": "right center", "label": "Right" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "background_overlay_opacity",
+      "label": "Image darken",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 40,
+      "unit": "%",
+      "info": "Dark overlay over the image — bump up if text needs more contrast."
     },
     {
       "type": "header",
@@ -331,6 +455,95 @@
           "id": "button_style_secondary_2",
           "default": false,
           "label": "t:sections.rich-text.blocks.buttons.settings.button_style_secondary_2.label"
+        }
+      ]
+    },
+    {
+      "type": "badges",
+      "name": "Heritage badges",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "header",
+          "content": "Badge 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "badge_1",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "badge_1_alt",
+          "label": "Alt text",
+          "default": "Heritage badge"
+        },
+        {
+          "type": "url",
+          "id": "badge_1_link",
+          "label": "Link (optional)"
+        },
+        {
+          "type": "range",
+          "id": "badge_1_scale",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "default": 100,
+          "unit": "%",
+          "label": "Badge 1 visual size",
+          "info": "Bump this up if this badge has more whitespace padding in its source image."
+        },
+        {
+          "type": "header",
+          "content": "Badge 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "badge_2",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "badge_2_alt",
+          "label": "Alt text",
+          "default": "Heritage badge"
+        },
+        {
+          "type": "url",
+          "id": "badge_2_link",
+          "label": "Link (optional)"
+        },
+        {
+          "type": "range",
+          "id": "badge_2_scale",
+          "min": 50,
+          "max": 200,
+          "step": 5,
+          "default": 100,
+          "unit": "%",
+          "label": "Badge 2 visual size",
+          "info": "Bump this up if this badge has more whitespace padding in its source image."
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "range",
+          "id": "badge_size",
+          "min": 80,
+          "max": 240,
+          "step": 8,
+          "default": 144,
+          "unit": "px",
+          "label": "Base badge size"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_in_new_tab",
+          "default": false,
+          "label": "Open links in new tab"
         }
       ]
     }

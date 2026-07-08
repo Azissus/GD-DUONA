@@ -1,0 +1,76 @@
+{%- comment -%}
+  Renders LocalBusiness (Bakery) JSON-LD structured data for Google.
+  Helps your bakery appear in Knowledge Panel, Google Maps, "near me" searches.
+
+  Edit the values below to update — they're hardcoded so they don't depend
+  on any section setting and survive theme editor saves.
+{%- endcomment -%}
+
+{%- liquid
+  assign business_name = 'Gudelių duona'
+  assign legal_name = 'UAB "Gudelių duona"'
+  assign phone = '+37069809447'
+  assign email = 'gudeliai.info@gmail.com'
+  assign street = 'Gudelių village 7'
+  assign city = 'Kairiai sen'
+  assign region = 'Šiauliai district'
+  assign country = 'LT'
+  assign latitude = '54.5560'
+  assign longitude = '23.5540'
+  assign vat_id = 'LT757517515'
+  assign tax_id = '175751752'
+
+  assign canonical_url = canonical_url | default: shop.url
+  assign org_url = shop.url
+
+  assign org_logo = ''
+  if settings.logo
+    assign org_logo = settings.logo | image_url: width: 600
+  endif
+-%}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  "@id": "{{ org_url }}#localbusiness",
+  "name": {{ business_name | json }},
+  "legalName": {{ legal_name | json }},
+  "url": "{{ org_url }}",
+  {%- if org_logo != '' -%}
+  "logo": "{{ org_logo }}",
+  "image": "{{ org_logo }}",
+  {%- endif -%}
+  "telephone": "{{ phone }}",
+  "email": "{{ email }}",
+  "priceRange": "€€",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": {{ street | json }},
+    "addressLocality": {{ city | json }},
+    "addressRegion": {{ region | json }},
+    "addressCountry": "{{ country }}"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": "{{ latitude }}",
+    "longitude": "{{ longitude }}"
+  },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:00",
+      "closes": "17:00"
+    }
+  ],
+  "vatID": "{{ vat_id }}",
+  "taxID": "{{ tax_id }}",
+  "sameAs": [
+    {%- comment -%} Add social profile URLs here when ready, e.g.:
+      "https://www.facebook.com/gudeliuduona",
+      "https://www.instagram.com/gudeliuduona"
+    {%- endcomment -%}
+  ]
+}
+</script>
